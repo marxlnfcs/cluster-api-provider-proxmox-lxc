@@ -26,14 +26,14 @@ bootstrap:
     <<: *namespace
     version: v0.24.4
     fetchConfig:
-      url: https://github.com/rancher/cluster-api-provider-rke2/releases
+      url: https://github.com/rancher/cluster-api-provider-rke2/releases/v0.24.4/bootstrap-components.yaml
 
 controlPlane:
   rke2:
     <<: *namespace
     version: v0.24.4
     fetchConfig:
-      url: https://github.com/rancher/cluster-api-provider-rke2/releases
+      url: https://github.com/rancher/cluster-api-provider-rke2/releases/v0.24.4/control-plane-components.yaml
 
 infrastructure:
   proxmox-lxc:
@@ -41,7 +41,7 @@ infrastructure:
     createNamespace: false
     version: v0.0.1
     fetchConfig:
-      url: https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/releases
+      url: https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/releases/v0.0.1/infrastructure-components.yaml
     configSecret:
       name: caplxc-proxmox-settings
 

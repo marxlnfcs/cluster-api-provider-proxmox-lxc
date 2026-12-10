@@ -53,7 +53,8 @@ def validate_examples(operator_crd):
     )
     spec = provider["spec"]
     parse_version(spec["version"])
-    require(spec["fetchConfig"] == {"url": f"{REPOSITORY}/releases"}, "Wrong Operator release URL")
+    components_url = f"{REPOSITORY}/releases/{spec['version']}/infrastructure-components.yaml"
+    require(spec["fetchConfig"] == {"url": components_url}, "Wrong Operator components URL")
     require(spec["configSecret"] == {"name": "caplxc-proxmox-settings"}, "Wrong Operator settings Secret")
     helm_values, = documents("examples/operator-helm-values.yaml")
     infrastructure = helm_values["infrastructure"]
@@ -61,12 +62,16 @@ def validate_examples(operator_crd):
         infrastructure == {PROVIDER: {"namespace": NAMESPACE, "createNamespace": False, **spec}},
         "Helm values must match the CAPLXC Operator example",
     )
+    rke2_release = "https://github.com/rancher/cluster-api-provider-rke2/releases"
+    for key, asset in (("bootstrap", "bootstrap-components.yaml"), ("controlPlane", "control-plane-components.yaml")):
+        rke2 = helm_values[key]["rke2"]
+        require(rke2["fetchConfig"] == {"url": f"{rke2_release}/{rke2['version']}/{asset}"}, f"Wrong RKE2 {key} components URL")
     example, = documents("examples/clusterctl.yaml")
     require(example["providers"] == [{
         "name": PROVIDER,
         "type": "InfrastructureProvider",
-        "url": f"{REPOSITORY}/releases/download/{spec['version']}/infrastructure-components.yaml",
-    }], "clusterctl must use the exact GitHub Release components URL")
+        "url": components_url,
+    }], "clusterctl and the Operator must use the same components URL")
 
 
 def validate_components(release_dir, version, cert_manager_crds, kubernetes_openapi):

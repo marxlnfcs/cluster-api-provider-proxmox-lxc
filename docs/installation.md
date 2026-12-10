@@ -6,7 +6,7 @@ The examples use CAPLXC `v0.0.1`. They require access to the release assets and 
 
 ## Install with clusterctl
 
-Install the `v1.12.11` clusterctl binary and use [examples/clusterctl.yaml](../examples/clusterctl.yaml) as your configuration. The example registers `proxmox-lxc` through this release asset.
+Install the `v1.12.11` clusterctl binary and use [examples/clusterctl.yaml](../examples/clusterctl.yaml) as your configuration. It registers `proxmox-lxc` with the components URL format expected by Cluster API. Download the corresponding release asset at this URL.
 
 ```text
 https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/releases/download/v0.0.1/infrastructure-components.yaml
@@ -50,7 +50,7 @@ kubectl apply -f examples/operator-infrastructure-provider.yaml
 kubectl -n caplxc-system wait --for=condition=Ready infrastructureprovider/proxmox-lxc --timeout=5m
 ```
 
-The [Operator example](../examples/operator-infrastructure-provider.yaml) sets `spec.fetchConfig.url` to the repository's `/releases` URL and `spec.version` to the desired tag. The Operator uses those values to download the infrastructure components and metadata from GitHub Releases. The example is checked against the CRD shipped by the selected Operator version.
+The [Operator example](../examples/operator-infrastructure-provider.yaml) sets `spec.fetchConfig.url` to `https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/releases/v0.0.1/infrastructure-components.yaml` and `spec.version` to the matching tag. The Operator constructs the GitHub download URL and fetches the components and metadata.
 
 ### Install the Operator and providers with Helm
 
@@ -69,7 +69,7 @@ kubectl -n caplxc-system wait --for=condition=Ready infrastructureprovider/proxm
 
 The Helm values already create the `InfrastructureProvider` object. For RKE2 workloads, use RKE2 control-plane and bootstrap resources with CAPLXC `v1alpha1` infrastructure references. CAPLXC requires cloud-config bootstrap, and the node's kubelet provider ID must match the CAPLXC provider ID from NoCloud metadata. The repository's workload template uses kubeadm.
 
-For an upgrade, update `spec.version` to the new release tag, reapply the file, and check readiness. To rotate credentials, create a new Secret and update `spec.configSecret.name`. For removal, first reconcile and delete CAPLXC-managed workloads. Delete the `InfrastructureProvider` resource, wait for the Operator to finish, then remove the settings Secret and the namespace if unused.
+For an upgrade, update the tag in `spec.version` and `spec.fetchConfig.url`, reapply the file, and check readiness. When using Helm, update the corresponding entries in the values file. To rotate credentials, create a new Secret and update `spec.configSecret.name`. For removal, first reconcile and delete CAPLXC-managed workloads. Delete the `InfrastructureProvider` resource, wait for the Operator to finish, then remove the settings Secret and the namespace if unused.
 
 ## Coexistence with CAPMOX
 
