@@ -1,0 +1,32 @@
+package v1alpha1
+
+// LXCSpec enables container provisioning from an unprivileged Proxmox LXC template.
+type LXCSpec struct {
+	// bootstrapSSHSecretRef names a Secret in the machine namespace with the
+	// SSH identity and verified host keys for the Proxmox nodes.
+	// +kubebuilder:validation:MinLength=1
+	BootstrapSSHSecretRef string `json:"bootstrapSSHSecretRef"`
+
+	// targetNode optionally overrides the source node as the container's placement.
+	// Cross-node clones require storage accessible from both nodes.
+	// +kubebuilder:validation:Pattern="^[a-zA-Z0-9][a-zA-Z0-9.-]*$"
+	// +optional
+	TargetNode string `json:"targetNode,omitempty"`
+}
+
+// LXCStatus records the allocated container identity and completed setup steps.
+type LXCStatus struct {
+	// id is the reserved Proxmox container ID.
+	// +kubebuilder:validation:Minimum=100
+	// +kubebuilder:validation:Maximum=999999999
+	ID int64 `json:"id"`
+
+	// configured records that the container's Proxmox settings were applied.
+	// +optional
+	Configured bool `json:"configured,omitempty"`
+
+	// bootstrapStarted records that the seeded container has been asked to boot
+	// with cloud-init enabled.
+	// +optional
+	BootstrapStarted bool `json:"bootstrapStarted,omitempty"`
+}

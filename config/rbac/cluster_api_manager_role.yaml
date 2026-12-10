@@ -1,0 +1,21 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-api-manager
+  labels:
+    cluster.x-k8s.io/aggregate-to-manager: "true"
+rules:
+  - apiGroups: [infrastructure.caplxc.cluster.x-k8s.io]
+    resources:
+      - proxmoxclusters
+      - proxmoxclusters/finalizers
+      - proxmoxclusters/status
+      - proxmoxclustertemplates
+      - proxmoxclustertemplates/finalizers
+      - proxmoxmachines
+      - proxmoxmachines/finalizers
+      - proxmoxmachines/status
+      - proxmoxmachinetemplates
+      - proxmoxmachinetemplates/finalizers
+    verbs: [get, list, watch, create, update, patch, delete]

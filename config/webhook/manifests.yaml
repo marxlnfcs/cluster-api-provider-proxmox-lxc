@@ -1,0 +1,180 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: mutating-webhook-configuration
+webhooks:
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxcluster
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: default.proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxclusters
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxclustertemplate
+  failurePolicy: Fail
+  matchPolicy: Exact
+  name: default.proxmoxclustertemplate.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxclustertemplates
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachine
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: default.proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxmachines
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachinetemplate
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: default.proxmoxmachinetemplate.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxmachinetemplates
+  sideEffects: None
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: validating-webhook-configuration
+webhooks:
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxcluster
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: validation.proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxclusters
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxclustertemplate
+  failurePolicy: Fail
+  matchPolicy: Exact
+  name: validation.proxmoxclustertemplate.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxclustertemplates
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachine
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: validation.proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxmachines
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: webhook-service
+      namespace: system
+      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachinetemplate
+  failurePolicy: Fail
+  matchPolicy: Equivalent
+  name: validation.proxmoxmachinetemplate.infrastructure.caplxc.cluster.x-k8s.io
+  rules:
+  - apiGroups:
+    - infrastructure.caplxc.cluster.x-k8s.io
+    apiVersions:
+    - v1alpha1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - proxmoxmachinetemplates
+  sideEffects: None

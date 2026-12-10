@@ -1,0 +1,12 @@
+quiet: false
+disable-version-string: true
+with-expecter: true
+include-auto-generated: false
+packages:
+  github.com/ethalium/cluster-api-provider-proxmox-lxc/pkg/proxmox:
+    interfaces:
+      Client:
+        configs:
+          - filename: "mock_{{.InterfaceNameSnake}}.go"
+            dir: "{{.InterfaceDir}}/proxmoxtest"
+            outpkg: "proxmoxtest"

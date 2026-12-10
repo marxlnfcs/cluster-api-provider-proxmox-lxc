@@ -1,0 +1,4 @@
+providers:
+  - name: proxmox-lxc
+    type: InfrastructureProvider
+    url: https://github.com/ethalium/cluster-api-provider-proxmox-lxc/releases/download/v0.1.0/infrastructure-components.yaml

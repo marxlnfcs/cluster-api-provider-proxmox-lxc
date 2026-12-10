@@ -1,0 +1,51 @@
+---
+# For cluster-api-operator Helm chart 0.30.1.
+__anchors__:
+  namespaceTemplate: &namespace
+    namespace: capi-system
+    createNamespace: false
+
+securityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  manager:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+
+core:
+  cluster-api:
+    <<: *namespace
+    version: v1.12.11
+
+bootstrap:
+  rke2:
+    <<: *namespace
+    version: v0.24.4
+    fetchConfig:
+      url: https://github.com/rancher/cluster-api-provider-rke2/releases
+
+controlPlane:
+  rke2:
+    <<: *namespace
+    version: v0.24.4
+    fetchConfig:
+      url: https://github.com/rancher/cluster-api-provider-rke2/releases
+
+infrastructure:
+  proxmox-lxc:
+    namespace: caplxc-system
+    createNamespace: false
+    version: v0.1.0
+    fetchConfig:
+      url: https://github.com/ethalium/cluster-api-provider-proxmox-lxc/releases
+    configSecret:
+      name: caplxc-proxmox-settings
+
+ipam:
+  in-cluster:
+    <<: *namespace
+    version: v1.1.0

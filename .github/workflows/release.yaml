@@ -1,0 +1,154 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caplxc-release
+  cancel-in-progress: false
+  queue: max
+
+env:
+  IMAGE: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc
+  VERSION: ${{ github.ref_name }}
+
+jobs:
+  version:
+    name: Validate release tag
+    if: github.repository == 'ethalium/cluster-api-provider-proxmox-lxc'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python3 hack/release_version.py "$VERSION"
+          git merge-base --is-ancestor HEAD origin/main
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yaml
+
+  security:
+    needs: version
+    uses: ./.github/workflows/security.yaml
+
+  publish:
+    name: Publish signed image and GitHub Release
+    needs: [ci, security]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Build controller and versioned manifests
+        run: make release-artifacts "RELEASE_VERSION=$VERSION"
+      - name: Push image index by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            REVISION=${{ github.sha }}
+          cache-from: type=gha,scope=caplxc-release
+          cache-to: type=gha,scope=caplxc-release,mode=max
+          provenance: mode=max
+          sbom: true
+      - name: Resolve release image and platforms
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT_DIGEST: ${{ steps.build.outputs.digest }}
+        run: bash hack/release-image.sh resolve
+      - name: Scan amd64 release image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.image.outputs.amd64 }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Scan arm64 release image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.image.outputs.arm64 }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Generate amd64 SPDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.image.outputs.amd64 }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ github.token }}
+          format: spdx-json
+          syft-version: v1.57.2
+          output-file: out/sbom-linux-amd64.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Generate arm64 SPDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.image.outputs.arm64 }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ github.token }}
+          format: spdx-json
+          syft-version: v1.57.2
+          output-file: out/sbom-linux-arm64.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Validate release and generate checksums
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-yaml python3-jsonschema
+          bash hack/validate-release.sh "$VERSION"
+          printf '%s\n' "$IMAGE@$DIGEST" > out/image-digest.txt
+          make release-checksums
+          (cd out && sha256sum --check checksums.txt)
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+      - name: Sign release image index
+        if: steps.image.outputs.existing == 'false'
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+      - name: Attest image provenance
+        if: '!github.event.repository.private'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
+      - name: Attest GitHub Release assets
+        if: '!github.event.repository.private'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: out/checksums.txt
+      - name: Publish GitHub Release and promote image tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: bash hack/release-image.sh publish

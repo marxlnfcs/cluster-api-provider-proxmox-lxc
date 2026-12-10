@@ -1,0 +1,57 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Go, generated files and manifests
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Validate GitHub Actions
+        # actionlint v1.7.12 predates GitHub's concurrency queue setting.
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -ignore 'unexpected key "queue" for "concurrency" section'
+      - name: Verify Go modules, formatting, generated Go, CRDs and RBAC
+        run: make verify
+      - name: Verify dependency versions
+        run: make verify-versions
+      - name: Lint Go
+        run: make lint
+      - name: Run unit, controller and mocked Proxmox API tests
+        run: make test
+      - name: Print total coverage
+        run: go tool cover -func=cover.out | tail -n 1 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-coverage
+          path: cover.out
+          if-no-files-found: error
+          retention-days: 7
+      - name: Compile the controller
+        run: go build -trimpath -o bin/manager ./cmd
+      - name: Render and validate provider artifacts
+        run: |
+          version="$(jq -er '.config.nextVersion' clusterctl-settings.json)"
+          make release-manifests release-templates "RELEASE_VERSION=$version"
+          sudo apt-get update
+          sudo apt-get install -y python3-yaml python3-jsonschema
+          bash hack/validate-release.sh "$version"

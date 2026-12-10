@@ -1,0 +1,18 @@
+[
+  {
+    "name": "proxmox-lxc",
+    "config": {
+      "image": "ghcr.io/ethalium/cluster-api-provider-proxmox-lxc:dev",
+      "live_reload_deps": [
+        "cmd",
+        "go.mod",
+        "go.sum",
+        "api",
+        "internal",
+        "pkg"
+      ],
+      "label": "CAPLXC",
+      "go_main": "cmd/main.go"
+    }
+  }
+]

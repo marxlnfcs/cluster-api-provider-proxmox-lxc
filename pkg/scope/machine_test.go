@@ -1,0 +1,131 @@
+/*
+Copyright 2023-2026 IONOS Cloud.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package scope
+
+import (
+	"context"
+	"testing"
+
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+	"github.com/stretchr/testify/require"
+	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+
+	infrav1 "github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1"
+	"github.com/ethalium/cluster-api-provider-proxmox-lxc/pkg/kubernetes/ipam"
+)
+
+func TestNewMachineScope_MissingParams(t *testing.T) {
+	client := fake.NewClientBuilder().Build()
+
+	tests := []struct {
+		name   string
+		params MachineScopeParams
+	}{
+		{"missing client", MachineScopeParams{Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing machine", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing cluster", MachineScopeParams{Client: client, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing proxmox machine", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing proxmox cluster", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing ipam helper", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}}},
+		{"missing scheme", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := NewMachineScope(test.params)
+			require.Error(t, err)
+		})
+	}
+}
+
+func TestMachineScope_Role(t *testing.T) {
+	m := clusterv1.Machine{}
+	scope := MachineScope{
+		Machine: &m,
+	}
+
+	require.Equal(t, scope.Role(), "node")
+
+	m.SetLabels(map[string]string{clusterv1.MachineControlPlaneLabel: "kcp"})
+	require.Equal(t, scope.Role(), "control-plane")
+}
+
+func TestMachineScope_GetProviderID(t *testing.T) {
+	p := infrav1.ProxmoxMachine{
+		Spec: infrav1.ProxmoxMachineSpec{},
+	}
+	scope := MachineScope{
+		ProxmoxMachine: &p,
+	}
+
+	require.Empty(t, scope.GetProviderID())
+
+	scope.SetProviderID("6b08012f-f589-4c3f-bffa-cf9fa8b29e02")
+	require.Equal(t, scope.GetProviderID(), "proxmox://6b08012f-f589-4c3f-bffa-cf9fa8b29e02")
+}
+
+func TestMachineScope_SetReady(t *testing.T) {
+	p := infrav1.ProxmoxMachine{
+		Spec: infrav1.ProxmoxMachineSpec{},
+	}
+	scope := MachineScope{
+		ProxmoxMachine: &p,
+	}
+
+	scope.SetReady()
+	require.True(t, *scope.ProxmoxMachine.Status.Initialization.Provisioned)
+
+	scope.SetNotReady()
+	require.False(t, *scope.ProxmoxMachine.Status.Initialization.Provisioned)
+}
+
+func TestMachineScope_GetBootstrapSecret(t *testing.T) {
+	client := fake.NewClientBuilder().Build()
+	p := infrav1.ProxmoxMachine{
+		ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "test"},
+		Spec:       infrav1.ProxmoxMachineSpec{},
+	}
+	m := clusterv1.Machine{
+		ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "test"},
+		Spec: clusterv1.MachineSpec{
+			Bootstrap: clusterv1.Bootstrap{
+				DataSecretName: new("bootstrap"),
+			},
+		},
+		Status: clusterv1.MachineStatus{},
+	}
+	scope := MachineScope{
+		ProxmoxMachine: &p,
+		apiReader:      client,
+		Machine:        &m,
+	}
+
+	secret := corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "bootstrap",
+			Namespace: "test",
+		},
+	}
+	require.NoErrorf(t, client.Create(context.Background(), &secret), "")
+
+	bootstrapSecret := corev1.Secret{}
+	require.NoErrorf(t, scope.GetBootstrapSecret(context.Background(), &bootstrapSecret), "")
+	require.Equal(t, secret.GetName(), bootstrapSecret.GetName())
+}

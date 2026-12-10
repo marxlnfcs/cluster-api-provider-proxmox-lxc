@@ -1,0 +1,28 @@
+---
+apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxClusterTemplate
+metadata:
+  labels:
+    app.kubernetes.io/name: proxmoxclustertemplate
+    app.kubernetes.io/instance: proxmoxclustertemplate-sample
+    app.kubernetes.io/part-of: cluster-api-provider-proxmox-lxc
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/created-by: cluster-api-provider-proxmox-lxc
+  name: proxmoxclustertemplate-sample
+spec:
+  template:
+    spec:
+      controlPlaneEndpoint:
+        host: 10.10.10.3
+        port: 6443
+      allowedNodes:
+      - pve1
+      - pve2
+      ipv4Config:
+        addresses:
+        - 10.10.10.5-10.10.10.100
+        prefix: 24
+        gateway: 10.10.10.1
+      dnsServers:
+      - 8.8.8.8
+      - 8.8.4.4
