@@ -2,14 +2,14 @@
 
 Use a Kubernetes management cluster supported by Cluster API v1.12, an installed cert-manager, and credentials for the Proxmox API. The `in-cluster` IPAM provider is required for templates that allocate node addresses through it. Choose one installation method per management cluster.
 
-The examples use the first planned CAPLXC release, `v0.1.0`. They require the release assets and matching GHCR package to be public. Prepare an [unprivileged LXC template and a bootstrap SSH Secret](Usage.md) before generating workloads.
+The examples use CAPLXC `v0.0.1`. They require access to the release assets and controller image. Prepare an [unprivileged LXC template and a bootstrap SSH Secret](Usage.md) before generating workloads.
 
 ## Install with clusterctl
 
 Install the `v1.12.11` clusterctl binary and use [examples/clusterctl.yaml](../examples/clusterctl.yaml) as your configuration. The example registers `proxmox-lxc` through this release asset.
 
 ```text
-https://github.com/ethalium/cluster-api-provider-proxmox-lxc/releases/download/v0.1.0/infrastructure-components.yaml
+https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/releases/download/v0.0.1/infrastructure-components.yaml
 ```
 
 clusterctl reads `metadata.yaml` and `cluster-template.yaml` from the same GitHub Release. It uses metadata to match the release series to the `v1beta2` contract.
@@ -21,7 +21,7 @@ clusterctl --config examples/clusterctl.yaml init \
   --core cluster-api:v1.12.11 \
   --bootstrap kubeadm:v1.12.11 --control-plane kubeadm:v1.12.11 \
   --ipam in-cluster:v1.1.0 \
-  --infrastructure proxmox-lxc:v0.1.0
+  --infrastructure proxmox-lxc:v0.0.1
 kubectl -n caplxc-system rollout status deployment/caplxc-controller-manager
 ```
 
@@ -29,7 +29,7 @@ Use the workload variables in [Usage](Usage.md) to render a cluster.
 
 ```bash
 clusterctl --config examples/clusterctl.yaml generate cluster example \
-  --infrastructure proxmox-lxc:v0.1.0 --kubernetes-version v1.34.11 \
+  --infrastructure proxmox-lxc:v0.0.1 --kubernetes-version v1.34.11 \
   --control-plane-machine-count 1 --worker-machine-count 1 > cluster.yaml
 ```
 

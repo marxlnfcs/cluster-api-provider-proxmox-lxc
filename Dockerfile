@@ -17,7 +17,7 @@ FROM gcr.io/distroless/static:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb3
 ARG VERSION=dev
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="CAPLXC" \
-      org.opencontainers.image.source="https://github.com/ethalium/cluster-api-provider-proxmox-lxc" \
+      org.opencontainers.image.source="https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.licenses="Apache-2.0" \

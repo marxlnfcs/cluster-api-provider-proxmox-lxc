@@ -1,6 +1,8 @@
 # Cluster API Provider Proxmox LXC (CAPLXC)
 
-[![CI](https://github.com/ethalium/cluster-api-provider-proxmox-lxc/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/ethalium/cluster-api-provider-proxmox-lxc/actions/workflows/ci.yaml)
+[![CI](https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/actions/workflows/ci.yaml)
+
+> CAPLXC is an experimental side project for trying out AI-assisted development and playing around with Proxmox LXC and Cluster API. Use it in a test environment.
 
 CAPLXC is a Cluster API infrastructure provider forked from CAPMOX. It provisions unprivileged Proxmox LXC containers, bootstraps Kubernetes through cloud-init, and cleans up containers when their Cluster API Machines are deleted.
 

@@ -26,7 +26,7 @@ As an example of creating local repositories for Cluster API, kubeadm, and Proxm
   "name": "infrastructure-proxmox-lxc",
   "config": {
     "componentsFile": "infrastructure-components.yaml",
-    "nextVersion": "v0.1.0"
+    "nextVersion": "v0.0.1"
   }
 }
 ```
@@ -40,7 +40,7 @@ apiVersion: clusterctl.cluster.x-k8s.io/v1alpha3
 kind: Metadata
 releaseSeries:
 - major: 0
-  minor: 1
+  minor: 0
   contract: v1beta1
 ```
 

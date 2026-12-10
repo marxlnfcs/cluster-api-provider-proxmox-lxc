@@ -8,5 +8,5 @@ spec:
   template:
     spec:
       containers:
-      - image: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc:dev
+      - image: ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc:dev
         name: manager

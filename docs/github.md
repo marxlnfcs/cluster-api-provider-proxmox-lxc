@@ -18,8 +18,8 @@ Use Bash, GNU Make, Go from `go.mod`, Docker with Buildx, and Mike Farah's `yq` 
 ```bash
 docker buildx build --platform linux/amd64 --load -t caplxc:dev .
 docker run --rm caplxc:dev --help
-make release-artifacts RELEASE_VERSION=v0.1.0
-bash hack/validate-release.sh v0.1.0
+make release-artifacts RELEASE_VERSION=v0.0.1
+bash hack/validate-release.sh v0.0.1
 make release-checksums
 (cd out && sha256sum --check checksums.txt)
 ```
@@ -28,7 +28,7 @@ The release validator uses an amd64 Linux clusterctl binary, Python 3 with PyYAM
 
 ## Version and image policy
 
-Prepare a new release series with `bash hack/release.sh v0.2.0 v1beta2` and commit the metadata and local provider version changes through a pull request. Push an exact version tag from merged `main`. Examples are `v0.1.0` and `v0.2.0-rc.1`. The workflow accepts SemVer tags whose characters and length are supported by OCI registries.
+Prepare a new release series with `bash hack/release.sh v0.2.0 v1beta2` and commit the metadata and local provider version changes through a pull request. Push an exact version tag from merged `main`. Examples are `v0.0.1` and `v0.2.0-rc.1`. The workflow accepts SemVer tags whose characters and length are supported by OCI registries.
 
 | Image tag | Published for |
 | --- | --- |
@@ -38,7 +38,9 @@ Prepare a new release series with `bash hack/release.sh v0.2.0 v1beta2` and comm
 | `vX.Y.Z-rc.N` and other valid SemVer pre-release tags | Pre-releases |
 | `latest` | The highest published stable version |
 
-All tags use `ghcr.io/ethalium/cluster-api-provider-proxmox-lxc`. The release workflow builds by digest, scans and signs the image index, and checks GHCR before assigning the version tag. A retry can reuse a version tag when its Cosign signature verifies against the same tagged workflow. The release asset `image-digest.txt` records the reference to use for digest pinning.
+All tags use `ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc`. The release workflow builds by digest, scans and signs the image index, and checks GHCR before assigning the version tag. A retry can reuse a version tag when its Cosign signature verifies against the same tagged workflow. The release asset `image-digest.txt` records the reference to use for digest pinning.
+
+GitHub creates container packages as private by default. For anonymous pulls from management clusters, open the package's settings after the first push and change its visibility to Public. [GitHub package visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
 
 GitHub Releases carry `infrastructure-components.yaml`, `metadata.yaml`, the default and alternative `cluster-template*.yaml` files, Linux controller binaries, platform SPDX SBOMs, `image-digest.txt`, `checksums.txt`, `LICENSE` and `NOTICE`. The manifest uses the exact release image tag. The image includes the original CAPMOX attribution and license in `/licenses/`.
 

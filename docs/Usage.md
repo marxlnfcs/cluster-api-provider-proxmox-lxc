@@ -47,7 +47,7 @@ export NODE_IP_RANGES='["192.0.2.11-192.0.2.26"]' IP_PREFIX=24
 export GATEWAY=192.0.2.1 DNS_SERVERS='["192.0.2.53"]'
 export SSH_AUTHORIZED_KEYS='"ssh-ed25519 YOUR_PUBLIC_KEY"'
 clusterctl --config examples/clusterctl.yaml generate cluster example \
-  --infrastructure proxmox-lxc:v0.1.0 --kubernetes-version v1.34.11 \
+  --infrastructure proxmox-lxc:v0.0.1 --kubernetes-version v1.34.11 \
   --control-plane-machine-count 1 --worker-machine-count 1 > cluster.yaml
 kubectl apply -f cluster.yaml
 ```

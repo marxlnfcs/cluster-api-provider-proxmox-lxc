@@ -1,6 +1,6 @@
 # Security policy
 
-Report vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/ethalium/cluster-api-provider-proxmox-lxc/security/advisories/new). Include affected versions and enough information to reproduce and assess the issue. Remove credentials and customer data from the report.
+Report vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/security/advisories/new). Include affected versions and enough information to reproduce and assess the issue. Remove credentials and customer data from the report.
 
 ## Automated checks
 
@@ -13,9 +13,9 @@ Report vulnerabilities privately through [GitHub private vulnerability reporting
 To verify a release locally, download its assets and run `sha256sum --check checksums.txt`. Use the digest in `image-digest.txt` for verification against the tagged workflow.
 
 ```bash
-VERSION=v0.1.0
+VERSION=v0.0.1
 cosign verify \
-  --certificate-identity "https://github.com/ethalium/cluster-api-provider-proxmox-lxc/.github/workflows/release.yaml@refs/tags/$VERSION" \
+  --certificate-identity "https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/.github/workflows/release.yaml@refs/tags/$VERSION" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   "$(cat image-digest.txt)"
 ```

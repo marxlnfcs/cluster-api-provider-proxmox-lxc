@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.0.1
 
 - Imported the CAPMOX base with its original Apache 2.0 license and attribution.
 - Assigned separate CAPLXC provider, namespace and API group identities.

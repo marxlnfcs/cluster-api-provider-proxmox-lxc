@@ -20,7 +20,7 @@ fi
 if [[ ! -f ../cluster-api/tilt-settings.json ]]; then
     cat > ../cluster-api/tilt-settings.json <<EOM
 {
-  "default_registry": "ghcr.io/ethalium",
+  "default_registry": "ghcr.io/marxlnfcs",
   "provider_repos": ["../cluster-api-provider-proxmox-lxc/", "../cluster-api-ipam-provider-in-cluster/"],
   "enable_providers": ["ipam-in-cluster", "proxmox-lxc", "kubeadm-bootstrap", "kubeadm-control-plane"],
   "allowed_contexts": ["minikube"],

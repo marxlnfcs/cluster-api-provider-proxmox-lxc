@@ -12,13 +12,13 @@ concurrency:
   queue: max
 
 env:
-  IMAGE: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc
+  IMAGE: ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc
   VERSION: ${{ github.ref_name }}
 
 jobs:
   version:
     name: Validate release tag
-    if: github.repository == 'ethalium/cluster-api-provider-proxmox-lxc'
+    if: github.repository == 'marxlnfcs/cluster-api-provider-proxmox-lxc'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

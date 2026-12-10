@@ -9,8 +9,8 @@ import yaml
 
 from release_version import parse_version
 
-REPOSITORY = "https://github.com/ethalium/cluster-api-provider-proxmox-lxc"
-IMAGE = "ghcr.io/ethalium/cluster-api-provider-proxmox-lxc"
+REPOSITORY = "https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc"
+IMAGE = "ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc"
 PROVIDER = "proxmox-lxc"
 NAMESPACE = "caplxc-system"
 GROUP = "infrastructure.caplxc.cluster.x-k8s.io"
@@ -55,6 +55,12 @@ def validate_examples(operator_crd):
     parse_version(spec["version"])
     require(spec["fetchConfig"] == {"url": f"{REPOSITORY}/releases"}, "Wrong Operator release URL")
     require(spec["configSecret"] == {"name": "caplxc-proxmox-settings"}, "Wrong Operator settings Secret")
+    helm_values, = documents("examples/operator-helm-values.yaml")
+    infrastructure = helm_values["infrastructure"]
+    require(
+        infrastructure == {PROVIDER: {"namespace": NAMESPACE, "createNamespace": False, **spec}},
+        "Helm values must match the CAPLXC Operator example",
+    )
     example, = documents("examples/clusterctl.yaml")
     require(example["providers"] == [{
         "name": PROVIDER,

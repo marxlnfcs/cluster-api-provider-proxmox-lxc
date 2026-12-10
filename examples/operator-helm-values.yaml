@@ -39,9 +39,9 @@ infrastructure:
   proxmox-lxc:
     namespace: caplxc-system
     createNamespace: false
-    version: v0.1.0
+    version: v0.0.1
     fetchConfig:
-      url: https://github.com/ethalium/cluster-api-provider-proxmox-lxc/releases
+      url: https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc/releases
     configSecret:
       name: caplxc-proxmox-settings
 

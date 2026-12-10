@@ -1,6 +1,6 @@
 
 # Image URL to use all building/pushing image targets
-IMG ?= ghcr.io/ethalium/cluster-api-provider-proxmox-lxc:dev
+IMG ?= ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc:dev
 # ENVTEST_K8S_VERSION refers to the version of kubebuilder assets to be downloaded by envtest binary.
 ENVTEST_K8S_VERSION ?= $(shell bash hack/envtest-ver.sh)
 
@@ -211,9 +211,9 @@ crs-metallb: ## Generates crs manifests for MetalLB.
 ## Release
 ## --------------------------------------
 
-REPOSITORY ?= ghcr.io/ethalium/cluster-api-provider-proxmox-lxc
+REPOSITORY ?= ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc
 RELEASE_DIR ?= out
-RELEASE_VERSION ?= v0.1.0
+RELEASE_VERSION ?= v0.0.1
 
 .PHONY: release-manifests
 release-manifests: ## Create kustomized release manifest in $RELEASE_DIR (defaults to out).
@@ -222,7 +222,7 @@ release-manifests: ## Create kustomized release manifest in $RELEASE_DIR (defaul
 	@overlay=$$(mktemp -d config/.release.XXXXXX); \
 		trap 'rm -rf "$$overlay"' EXIT; \
 		printf '%s\n' 'apiVersion: kustomize.config.k8s.io/v1beta1' 'kind: Kustomization' \
-			'resources:' '- ../default' 'images:' '- name: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc' \
+			'resources:' '- ../default' 'images:' '- name: ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc' \
 			'  newName: $(REPOSITORY)' '  newTag: $(RELEASE_VERSION)' > "$$overlay/kustomization.yaml"; \
 		go tool kustomize build "$$overlay" > "$(RELEASE_DIR)/infrastructure-components.yaml"
 

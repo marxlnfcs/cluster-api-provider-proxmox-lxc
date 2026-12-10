@@ -7,7 +7,7 @@
 
 images:
   # Use local dev images built source tree;
-  - name: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc:e2e
+  - name: ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc:e2e
     loadBehavior: mustLoad
 providers:
   - name: cluster-api
@@ -65,11 +65,11 @@ providers:
   - name: proxmox-lxc
     type: InfrastructureProvider
     versions:
-      - name: v0.1.99
+      - name: v0.0.99
         value: "${PWD}/config/default"
         replacements:
-          - old: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc:dev
-            new: ghcr.io/ethalium/cluster-api-provider-proxmox-lxc:e2e
+          - old: ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc:dev
+            new: ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc:e2e
           - old: "imagePullPolicy: Always"
             new: "imagePullPolicy: IfNotPresent"
     files:
