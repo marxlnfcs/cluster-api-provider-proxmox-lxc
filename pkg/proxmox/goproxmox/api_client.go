@@ -106,8 +106,8 @@ func (c *APIClient) CloneContainer(ctx context.Context, source string, templateI
 		return nil, fmt.Errorf("source %s/%d must be an unprivileged LXC template", source, templateID)
 	}
 	for name := range template.ContainerConfig.Nets {
-		if name != "net0" {
-			return nil, fmt.Errorf("source %s/%d has an unsupported interface %q; keep only net0 in the LXC template", source, templateID, name)
+		if name != "net0" && name != "net1" {
+			return nil, fmt.Errorf("source %s/%d has an unsupported interface %q; keep only net0 and optional net1 in the LXC template", source, templateID, name)
 		}
 	}
 	_, task, err := template.Clone(ctx, &options)
@@ -139,7 +139,7 @@ func (c *APIClient) DeleteContainer(ctx context.Context, container *pve.Containe
 	return container.Delete(ctx, nil)
 }
 
-// ContainerAddresses returns addresses on the managed guest interface.
+// ContainerAddresses returns node addresses on eth0. The API VIP can use eth1.
 func (c *APIClient) ContainerAddresses(ctx context.Context, container *pve.Container) ([]netip.Addr, error) {
 	var interfaces []struct {
 		Name      string

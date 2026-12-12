@@ -2,6 +2,9 @@
 
 ## v0.0.1
 
+- Support Proxmox SDN DHCPv4 and DHCPv6 for LXC clusters without Cluster API IPAM pools.
+- Support an optional dedicated bridge for the control-plane VIP on LXC net1.
+
 - Imported the CAPMOX base with its original Apache 2.0 license and attribution.
 - Assigned separate CAPLXC provider, namespace and API group identities.
 - Publish the LXC infrastructure API as `v1alpha1` for the first release.

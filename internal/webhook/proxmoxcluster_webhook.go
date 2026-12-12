@@ -24,7 +24,6 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pkg/errors"
 	"go4.org/netipx"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -66,12 +65,6 @@ func (*ProxmoxCluster) ValidateCreate(_ context.Context, obj runtime.Object) (wa
 	cluster, ok := obj.(*infrav1.ProxmoxCluster)
 	if !ok {
 		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxCluster but got %T", obj))
-	}
-
-	if hasNoIPPoolConfig(&cluster.Spec) {
-		err = errors.New("proxmox cluster must define at least one IP pool config")
-		warnings = append(warnings, fmt.Sprintf("proxmox cluster must define at least one IP pool config %s", cluster.GetName()))
-		return warnings, err
 	}
 
 	if err := validateControlPlaneEndpoint(&cluster.Spec, cluster.GroupVersionKind().GroupKind(), cluster.GetName()); err != nil {
@@ -224,10 +217,6 @@ func buildSetFromAddresses(addresses []string) (*netipx.IPSet, error) {
 	}
 
 	return set, nil
-}
-
-func hasNoIPPoolConfig(spec *infrav1.ProxmoxClusterSpec) bool {
-	return spec.IPv4Config == nil && spec.IPv6Config == nil
 }
 
 func isHostname(h string) bool {

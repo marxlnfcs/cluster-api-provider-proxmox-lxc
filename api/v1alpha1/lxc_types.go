@@ -12,6 +12,16 @@ type LXCSpec struct {
 	// +kubebuilder:validation:Pattern="^[a-zA-Z0-9][a-zA-Z0-9.-]*$"
 	// +optional
 	TargetNode string `json:"targetNode,omitempty"`
+
+	// dhcp4 requests a Proxmox DHCPv4 lease on net0 and skips the default IPv4 IPAM pool.
+	// When omitted, the container uses IPv4 IPAM when configured and DHCPv4 otherwise.
+	// +optional
+	DHCP4 bool `json:"dhcp4,omitempty"`
+
+	// dhcp6 requests a Proxmox DHCPv6 lease on net0 and skips the default IPv6 IPAM pool.
+	// When omitted, the container uses IPv6 IPAM when configured and SLAAC otherwise.
+	// +optional
+	DHCP6 bool `json:"dhcp6,omitempty"`
 }
 
 // LXCStatus records the allocated container identity and completed setup steps.

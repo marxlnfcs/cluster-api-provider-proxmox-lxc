@@ -23,9 +23,9 @@ func TestCloneUsesLXCAPI(t *testing.T) {
 		case "GET /api2/json/nodes/pve/lxc/9000/status/current":
 			_, _ = w.Write([]byte(`{"data":{"vmid":9000,"status":"stopped"}}`))
 		case "GET /api2/json/nodes/pve/lxc/9000/config":
-			_, _ = w.Write([]byte(`{"data":{"template":1,"unprivileged":1}}`))
+			_, _ = w.Write([]byte(`{"data":{"template":1,"unprivileged":1,"net1":"name=eth1,bridge=vmbr0,ip=manual,ip6=manual,type=veth"}}`))
 		case "GET /api2/json/nodes/pve/lxc/300/interfaces":
-			_, _ = w.Write([]byte(`{"data":[{"name":"eth0","inet":"192.0.2.9/24","ip-addresses":[{"ip-address":"192.0.2.8"},{"ip-address":"192.0.2.9"}]}]}`))
+			_, _ = w.Write([]byte(`{"data":[{"name":"eth0","inet":"192.0.2.9/24","ip-addresses":[{"ip-address":"192.0.2.8"},{"ip-address":"192.0.2.9"}]},{"name":"eth1","inet":"198.51.100.10/24"}]}`))
 		case "POST /api2/json/nodes/pve/lxc/9000/clone":
 			var body map[string]any
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {

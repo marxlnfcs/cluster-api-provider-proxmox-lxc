@@ -36,11 +36,18 @@ var _ = Describe("Controller Test", func() {
 			g.Expect(k8sClient.Create(testEnv.GetContext(), &cluster)).To(MatchError(ContainSubstring("addresses may not contain the endpoint IP")))
 		})
 
-		It("should disallow cluster without any IP pool config", func() {
-			cluster := validProxmoxCluster("test-cluster")
+		It("allows a DHCP cluster and cluster template without IP pools", func() {
+			cluster := validProxmoxCluster("dhcp-cluster")
 			cluster.Spec.IPv4Config = nil
-			cluster.SetName("test-invalid-cluster")
-			g.Expect(k8sClient.Create(testEnv.GetContext(), &cluster)).To(MatchError(ContainSubstring("at least one ip config must be set")))
+			g.Expect(k8sClient.Create(testEnv.GetContext(), &cluster)).To(Succeed())
+
+			template := &infrav1.ProxmoxClusterTemplate{
+				ObjectMeta: metav1.ObjectMeta{Name: "dhcp-template", Namespace: cluster.Namespace},
+				Spec: infrav1.ProxmoxClusterTemplateSpec{
+					Template: infrav1.ProxmoxClusterTemplateResource{Spec: cluster.Spec},
+				},
+			}
+			g.Expect(k8sClient.Create(testEnv.GetContext(), template)).To(Succeed())
 		})
 
 		It("should disallow invalid endpoint FQDN", func() {

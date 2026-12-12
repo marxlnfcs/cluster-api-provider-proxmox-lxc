@@ -137,7 +137,7 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		}
 	}
 
-	addresses, err := machineAddresses(ctx, api, container, m.InfraCluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host)
+	addresses, err := machineAddresses(ctx, api, container, m.InfraCluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host, pm.Spec.LXC)
 	if err != nil || len(addresses) == 0 {
 		return false, err
 	}

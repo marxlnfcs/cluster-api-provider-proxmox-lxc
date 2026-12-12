@@ -151,6 +151,16 @@ spec:
                       SSH identity and verified host keys for the Proxmox nodes.
                     minLength: 1
                     type: string
+                  dhcp4:
+                    description: |-
+                      dhcp4 requests a Proxmox DHCPv4 lease on net0 and skips the default IPv4 IPAM pool.
+                      When omitted, the container uses IPv4 IPAM when configured and DHCPv4 otherwise.
+                    type: boolean
+                  dhcp6:
+                    description: |-
+                      dhcp6 requests a Proxmox DHCPv6 lease on net0 and skips the default IPv6 IPAM pool.
+                      When omitted, the container uses IPv6 IPAM when configured and SLAAC otherwise.
+                    type: boolean
                   targetNode:
                     description: |-
                       targetNode optionally overrides the source node as the container's placement.
@@ -185,7 +195,9 @@ spec:
                   VM.
                 properties:
                   networkDevices:
-                    description: networkDevices is a list of network devices.
+                    description: |-
+                      networkDevices contains net0 for node networking and optional net1 for the API VIP.
+                      CAPLXC connects net1 as eth1 and leaves IP assignment to the VIP manager.
                     items:
                       description: NetworkDevice defines the required details of a
                         virtual machine network device.

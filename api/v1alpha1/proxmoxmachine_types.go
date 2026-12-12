@@ -295,7 +295,8 @@ type NetworkSpec struct {
 	// +optional
 	Zone Zone `json:"zone,omitempty"`
 
-	// networkDevices is a list of network devices.
+	// networkDevices contains net0 for node networking and optional net1 for the API VIP.
+	// CAPLXC connects net1 as eth1 and leaves IP assignment to the VIP manager.
 	// +required
 	// +listType=map
 	// +listMapKey=name

@@ -139,11 +139,11 @@ var _ = Describe("ProxmoxCluster Test", func() {
 			Expect(k8sClient.Create(context.Background(), dc)).Should(MatchError(ContainSubstring("should be less than or equal to 128")))
 		})
 
-		It("Should not allow empty ip config", func() {
+		It("allows omitting both pools for DHCP", func() {
 			dc := defaultCluster()
 			dc.Spec.IPv6Config = nil
 			dc.Spec.IPv4Config = nil
-			Expect(k8sClient.Create(context.Background(), dc)).Should(MatchError(ContainSubstring("at least one ip config must be set")))
+			Expect(k8sClient.Create(context.Background(), dc)).To(Succeed())
 		})
 	})
 

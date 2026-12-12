@@ -88,8 +88,9 @@ var _ = Describe("Controller Test", func() {
 			Should(Succeed())
 	})
 
-	It("Should initialize Provisioned on creation", func() {
+	It("marks a DHCP-only cluster provisioned without creating IP pools", func() {
 		cl := buildProxmoxCluster(clusterName)
+		cl.Spec.IPv4Config = nil
 		g.Expect(k8sClient.Create(testEnv.GetContext(), &cl)).NotTo(HaveOccurred())
 		defer cleanupResources(testEnv.GetContext(), g, cl)
 
@@ -97,7 +98,8 @@ var _ = Describe("Controller Test", func() {
 		g.Eventually(func(g Gomega) {
 			var res infrav1.ProxmoxCluster
 			g.Expect(k8sClient.Get(testEnv.GetContext(), client.ObjectKeyFromObject(&cl), &res)).To(Succeed())
-			g.Expect(res.Status.Initialization.Provisioned).NotTo(BeNil())
+			g.Expect(res.Status.Initialization.Provisioned).To(HaveValue(BeTrue()))
+			g.Expect(res.Status.InClusterIPPoolRef).To(BeEmpty())
 		}).WithTimeout(time.Second * 10).
 			WithPolling(time.Second).
 			Should(Succeed())

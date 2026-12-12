@@ -63,14 +63,14 @@ type ProxmoxClusterSpec struct {
 
 	// ipv4Config contains information about available IPv4 address pools and the gateway.
 	// This can be combined with ipv6Config in order to enable dual stack.
-	// Either IPv4Config or IPv6Config must be provided.
+	// Omit the pool when Proxmox handles IPv4 assignment for the cluster.
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="self.addresses.size() > 0",message="IPv4Config addresses must be provided"
 	IPv4Config *IPConfigSpec `json:"ipv4Config,omitempty,omitzero"`
 
 	// ipv6Config contains information about available IPv6 address pools and the gateway.
 	// This can be combined with ipv4Config in order to enable dual stack.
-	// Either IPv4Config or IPv6Config must be provided.
+	// Omit the pool when Proxmox handles IPv6 assignment for the cluster.
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="self.addresses.size() > 0",message="IPv6Config addresses must be provided"
 	IPv6Config *IPConfigSpec `json:"ipv6Config,omitempty,omitzero"`
@@ -308,7 +308,6 @@ type ProxmoxCluster struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
 	// spec is the Proxmox Cluster spec
-	// +kubebuilder:validation:XValidation:rule="self.ipv4Config != null || self.ipv6Config != null",message="at least one ip config must be set, either ipv4Config or ipv6Config"
 	// +required
 	Spec ProxmoxClusterSpec `json:"spec,omitzero"`
 

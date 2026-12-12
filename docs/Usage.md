@@ -18,7 +18,7 @@ cloud-init clean --logs --seed --machine-id
 touch /etc/cloud/cloud-init.disabled
 ```
 
-Stop the container and convert it to an LXC template in Proxmox. Keep start-on-boot disabled and use one bridged interface named `net0` or leave the template interface unset. For cross-node clones, the template storage must be accessible from both nodes. CAPLXC makes a full clone and uses the template's root filesystem and mount layout.
+Stop the container and convert it to an LXC template in Proxmox. Keep start-on-boot disabled. The template can omit network devices or define `net0` and an optional `net1`. CAPLXC configures those interfaces on each clone before it starts. For cross-node clones, the template storage must be accessible from both nodes. CAPLXC makes a full clone and uses the template's root filesystem and mount layout.
 
 ## Set up bootstrap credentials
 
@@ -53,6 +53,29 @@ kubectl apply -f cluster.yaml
 ```
 
 Reserve `CONTROL_PLANE_ENDPOINT_IP` outside the node address pool. The example uses kube-vip on `eth0` for its control-plane endpoint. Install a compatible CNI after the control-plane API is reachable. The [example bootstrap configuration](../templates/cluster-template.yaml) sets kubelet's `provider-id` from the NoCloud instance ID. Keep that setting when using custom kubeadm bootstrap templates.
+
+## Use Proxmox SDN DHCP
+
+For DHCP-only workloads, omit `ipv4Config` and `ipv6Config` from their `ProxmoxCluster` or `ProxmoxClusterTemplate`. The Cluster API in-cluster IPAM add-on is optional for these workloads. Keep the cluster DNS servers configured.
+
+Set both flags inside `spec.template.spec` of each `ProxmoxMachineTemplate` that should request DHCPv4 and stateful DHCPv6. Set the bridge to the SDN VNet where the leases are served.
+
+```yaml
+lxc:
+  bootstrapSSHSecretRef: caplxc-node-ssh
+  dhcp4: true
+  dhcp6: true
+network:
+  networkDevices:
+    - name: net0
+      bridge: dhcp
+```
+
+CAPLXC uses DHCP for the enabled families and waits for their addresses before marking the machine ready. With either flag omitted, that family uses a configured IPAM pool or falls back to DHCPv4 or IPv6 SLAAC. For a mixed DHCP and IPAM setup, configure the other family's pool on the cluster. Omit explicit machine `ipPoolRef` entries when either DHCP flag is enabled.
+
+Use private IPv4 and IPv6 ULA leased addresses for the containers. You can put the API VIP on a separate bridge by adding a second device named `net1` to the control-plane template, for example `{name: net1, bridge: vmbr0}`. Configure kube-vip to manage the reserved address on `eth1`. CAPLXC leaves that interface unnumbered and uses only `eth0` for machine addresses. Keep `net0` as the sole interface on worker templates.
+
+Ensure the management cluster can reach TCP 6443 at the VIP and that the network can route replies from that address. Publish only TCP 6443 externally. Add the public endpoint's DNS name to the API server's TLS SANs and keep RKE2 registration on TCP 9345 internal.
 
 ## Remove a workload
 

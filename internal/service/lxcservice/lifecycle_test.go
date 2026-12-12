@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"io"
-	"k8s.io/apimachinery/pkg/runtime"
 	"net/netip"
 	"testing"
 
@@ -15,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	ipamv1 "sigs.k8s.io/cluster-api/api/ipam/v1beta2"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -61,6 +61,11 @@ func lxcMachine() *infrav1.ProxmoxMachine {
 func TestReconcileLXC(t *testing.T) {
 	ctx := context.Background()
 	p := lxcMachine()
+	p.Spec.LXC.DHCP4, p.Spec.LXC.DHCP6 = true, true
+	p.Spec.Network.NetworkDevices = []infrav1.NetworkDevice{
+		{Name: "net1", Bridge: new("vmbr0")},
+		{Name: "net0", Bridge: new("dhcp")},
+	}
 	api := proxmoxtest.NewMockClient(t)
 	scheme := runtime.NewScheme()
 	require.NoError(t, corev1.AddToScheme(scheme))
@@ -113,7 +118,8 @@ func TestReconcileLXC(t *testing.T) {
 	api.EXPECT().GetContainer(ctx, "pve", int64(300)).Return(container, nil)
 	api.EXPECT().GetTask(ctx, "clone").Return(&pve.Task{IsCompleted: true, IsSuccessful: true}, nil).Once()
 	api.EXPECT().ConfigureContainer(ctx, container, mock.MatchedBy(func(options map[string]any) bool {
-		return options["net0"] == "name=eth0,type=veth,bridge=vmbr0,ip=dhcp,ip6=auto"
+		return options["net0"] == "name=eth0,type=veth,bridge=dhcp,ip=dhcp,ip6=dhcp" &&
+			options["net1"] == "name=eth1,type=veth,bridge=vmbr0,ip=manual,ip6=manual"
 	})).Return(nil).Once()
 	step(false)
 	require.True(t, p.Status.LXC.Configured)
@@ -141,9 +147,20 @@ func TestReconcileLXC(t *testing.T) {
 		netip.MustParseAddr("192.0.2.10"),
 		netip.MustParseAddr("fe80::a"),
 	}, nil).Once()
+	step(false)
+	require.Empty(t, p.Spec.ProviderID)
+
+	api.EXPECT().ContainerAddresses(ctx, container).Return([]netip.Addr{
+		netip.MustParseAddr("192.0.2.9"),
+		netip.MustParseAddr("192.0.2.10"),
+		netip.MustParseAddr("fd00::10"),
+	}, nil).Once()
 	step(true)
 	require.Equal(t, "proxmox://"+instanceID, p.Spec.ProviderID)
-	require.Equal(t, []clusterv1.MachineAddress{{Type: clusterv1.MachineInternalIP, Address: "192.0.2.10"}}, p.Status.Addresses)
+	require.Equal(t, []clusterv1.MachineAddress{
+		{Type: clusterv1.MachineInternalIP, Address: "192.0.2.10"},
+		{Type: clusterv1.MachineInternalIP, Address: "fd00::10"},
+	}, p.Status.Addresses)
 	require.Equal(t, 1, bootstrap.seeds)
 }
 
@@ -235,9 +252,39 @@ func TestBuildNetwork(t *testing.T) {
 	v4 := ipamv1.IPAddress{Spec: ipamv1.IPAddressSpec{Address: "192.0.2.8", Prefix: new(int32(24)), Gateway: "192.0.2.1"}}
 	v6 := ipamv1.IPAddress{Spec: ipamv1.IPAddressSpec{Address: "2001:db8::8", Prefix: new(int32(64)), Gateway: "2001:db8::1"}}
 	device := infrav1.NetworkDevice{Bridge: new("vmbr0"), VLAN: new(int32(50))}
-	network, err := buildNetwork(device, []ipamv1.IPAddress{v4, v6})
+	network, err := buildNetwork(device, []ipamv1.IPAddress{v4, v6}, false)
 	require.NoError(t, err)
 	require.Equal(t, "name=eth0,type=veth,bridge=vmbr0,tag=50,ip=192.0.2.8/24,gw=192.0.2.1,ip6=2001:db8::8/64,gw6=2001:db8::1", network)
-	_, err = buildNetwork(device, []ipamv1.IPAddress{v4, v4})
+	_, err = buildNetwork(device, []ipamv1.IPAddress{v4, v4}, false)
 	require.Error(t, err)
+
+	network, err = buildNetwork(device, []ipamv1.IPAddress{v4}, true)
+	require.NoError(t, err)
+	require.Equal(t, "name=eth0,type=veth,bridge=vmbr0,tag=50,ip=192.0.2.8/24,gw=192.0.2.1,ip6=dhcp", network)
+
+	network, err = buildNetwork(device, nil, false)
+	require.NoError(t, err)
+	require.Equal(t, "name=eth0,type=veth,bridge=vmbr0,tag=50,ip=dhcp,ip6=auto", network)
+}
+
+func TestContainerOptionsRemovesInheritedVIPInterface(t *testing.T) {
+	machine := lxcMachine()
+	machine.Spec.Network.NetworkDevices[0].DefaultIPv4 = nil
+	machine.Spec.Network.NetworkDevices[0].DefaultIPv6 = nil
+	m := &scope.MachineScope{
+		ProxmoxMachine: machine,
+		InfraCluster:   &scope.ClusterScope{ProxmoxCluster: &infrav1.ProxmoxCluster{}},
+	}
+	container := &pve.Container{
+		ContainerConfig: &pve.ContainerConfig{Nets: map[string]string{
+			"net0": "hwaddr=02:00:00:00:00:10",
+			"net1": "ip=192.0.2.10/24",
+		}},
+	}
+
+	options, ready, err := containerOptions(t.Context(), m, container)
+	require.NoError(t, err)
+	require.True(t, ready)
+	require.Equal(t, "net1", options["delete"])
+	require.Equal(t, "name=eth0,type=veth,bridge=vmbr0,ip=dhcp,ip6=auto,hwaddr=02:00:00:00:00:10", options["net0"])
 }

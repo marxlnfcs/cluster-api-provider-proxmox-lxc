@@ -117,7 +117,7 @@ spec:
                 description: |-
                   ipv4Config contains information about available IPv4 address pools and the gateway.
                   This can be combined with ipv6Config in order to enable dual stack.
-                  Either IPv4Config or IPv6Config must be provided.
+                  Omit the pool when Proxmox handles IPv4 assignment for the cluster.
                 properties:
                   addresses:
                     description: addresses is a list of IP addresses that can be assigned.
@@ -155,7 +155,7 @@ spec:
                 description: |-
                   ipv6Config contains information about available IPv6 address pools and the gateway.
                   This can be combined with ipv4Config in order to enable dual stack.
-                  Either IPv4Config or IPv6Config must be provided.
+                  Omit the pool when Proxmox handles IPv6 assignment for the cluster.
                 properties:
                   addresses:
                     description: addresses is a list of IP addresses that can be assigned.
@@ -311,9 +311,6 @@ spec:
             required:
             - dnsServers
             type: object
-            x-kubernetes-validations:
-            - message: at least one ip config must be set, either ipv4Config or ipv6Config
-              rule: self.ipv4Config != null || self.ipv6Config != null
           status:
             description: status is the Proxmox Cluster status
             properties:
