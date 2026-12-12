@@ -115,15 +115,15 @@ spec:
                 type: boolean
               ipv4Config:
                 description: |-
-                  ipv4Config contains information about available IPv4 address pools and the gateway.
-                  This can be combined with ipv6Config in order to enable dual stack.
-                  Omit the pool when Proxmox handles IPv4 assignment for the cluster.
+                  ipv4Config selects IPv4 IPAM or DHCP for the primary interface.
+                  Omit it to preserve the machine's addressing behavior.
                 properties:
                   addresses:
                     description: addresses is a list of IP addresses that can be assigned.
                       This set of addresses can be non-contiguous.
                     items:
                       type: string
+                    minItems: 1
                     type: array
                     x-kubernetes-list-type: set
                   gateway:
@@ -132,36 +132,50 @@ spec:
                     type: string
                   metric:
                     default: 100
-                    description: metric is the route priority applied to the default
-                      gateway
+                    description: metric is the route priority applied to the IPAM
+                      default gateway.
                     format: int32
                     minimum: 0
                     type: integer
+                  mode:
+                    description: mode selects IPAM, DHCP, or IPv6 SLAAC. An omitted
+                      mode preserves the legacy IPAM pool behavior.
+                    enum:
+                    - ipam
+                    - dhcp
+                    - slaac
+                    maxLength: 5
+                    type: string
                   prefix:
                     description: prefix is the network prefix to use.
                     format: int32
                     maximum: 128
                     minimum: 1
                     type: integer
-                required:
-                - addresses
-                - gateway
-                - prefix
                 type: object
                 x-kubernetes-validations:
-                - message: IPv4Config addresses must be provided
-                  rule: self.addresses.size() > 0
+                - message: SLAAC is only supported for IPv6
+                  rule: '!has(self.mode) || self.mode != ''slaac'''
+                - message: addresses must be provided in IPAM mode and omitted in
+                    DHCP or SLAAC mode
+                  rule: has(self.addresses) == (!has(self.mode) || self.mode == 'ipam')
+                - message: prefix must be provided in IPAM mode and omitted in DHCP
+                    or SLAAC mode
+                  rule: has(self.prefix) == (!has(self.mode) || self.mode == 'ipam')
+                - message: gateway must be provided in IPAM mode and omitted in DHCP
+                    or SLAAC mode
+                  rule: has(self.gateway) == (!has(self.mode) || self.mode == 'ipam')
               ipv6Config:
                 description: |-
-                  ipv6Config contains information about available IPv6 address pools and the gateway.
-                  This can be combined with ipv4Config in order to enable dual stack.
-                  Omit the pool when Proxmox handles IPv6 assignment for the cluster.
+                  ipv6Config selects IPv6 IPAM, DHCP, or SLAAC for the primary interface.
+                  Omit it to preserve the machine's addressing behavior.
                 properties:
                   addresses:
                     description: addresses is a list of IP addresses that can be assigned.
                       This set of addresses can be non-contiguous.
                     items:
                       type: string
+                    minItems: 1
                     type: array
                     x-kubernetes-list-type: set
                   gateway:
@@ -170,25 +184,37 @@ spec:
                     type: string
                   metric:
                     default: 100
-                    description: metric is the route priority applied to the default
-                      gateway
+                    description: metric is the route priority applied to the IPAM
+                      default gateway.
                     format: int32
                     minimum: 0
                     type: integer
+                  mode:
+                    description: mode selects IPAM, DHCP, or IPv6 SLAAC. An omitted
+                      mode preserves the legacy IPAM pool behavior.
+                    enum:
+                    - ipam
+                    - dhcp
+                    - slaac
+                    maxLength: 5
+                    type: string
                   prefix:
                     description: prefix is the network prefix to use.
                     format: int32
                     maximum: 128
                     minimum: 1
                     type: integer
-                required:
-                - addresses
-                - gateway
-                - prefix
                 type: object
                 x-kubernetes-validations:
-                - message: IPv6Config addresses must be provided
-                  rule: self.addresses.size() > 0
+                - message: addresses must be provided in IPAM mode and omitted in
+                    DHCP or SLAAC mode
+                  rule: has(self.addresses) == (!has(self.mode) || self.mode == 'ipam')
+                - message: prefix must be provided in IPAM mode and omitted in DHCP
+                    or SLAAC mode
+                  rule: has(self.prefix) == (!has(self.mode) || self.mode == 'ipam')
+                - message: gateway must be provided in IPAM mode and omitted in DHCP
+                    or SLAAC mode
+                  rule: has(self.gateway) == (!has(self.mode) || self.mode == 'ipam')
               schedulerHints:
                 description: |-
                   schedulerHints allows to influence the decision on where a VM will be scheduled. For example by applying a multiplicator
@@ -221,16 +247,15 @@ spec:
                       type: array
                       x-kubernetes-list-type: set
                     ipv4Config:
-                      description: |-
-                        ipv4Config contains information about available IPv4 address pools and the gateway.
-                        This can be combined with ipv6Config in order to enable dual stack.
-                        Either IPv4Config or IPv6Config must be provided.
+                      description: ipv4Config selects IPv4 IPAM or DHCP for machines
+                        in this zone.
                       properties:
                         addresses:
                           description: addresses is a list of IP addresses that can
                             be assigned. This set of addresses can be non-contiguous.
                           items:
                             type: string
+                          minItems: 1
                           type: array
                           x-kubernetes-list-type: set
                         gateway:
@@ -240,35 +265,51 @@ spec:
                         metric:
                           default: 100
                           description: metric is the route priority applied to the
-                            default gateway
+                            IPAM default gateway.
                           format: int32
                           minimum: 0
                           type: integer
+                        mode:
+                          description: mode selects IPAM, DHCP, or IPv6 SLAAC. An
+                            omitted mode preserves the legacy IPAM pool behavior.
+                          enum:
+                          - ipam
+                          - dhcp
+                          - slaac
+                          maxLength: 5
+                          type: string
                         prefix:
                           description: prefix is the network prefix to use.
                           format: int32
                           maximum: 128
                           minimum: 1
                           type: integer
-                      required:
-                      - addresses
-                      - gateway
-                      - prefix
                       type: object
                       x-kubernetes-validations:
-                      - message: IPv4Config addresses must be provided
-                        rule: self.addresses.size() > 0
+                      - message: SLAAC is only supported for IPv6
+                        rule: '!has(self.mode) || self.mode != ''slaac'''
+                      - message: addresses must be provided in IPAM mode and omitted
+                          in DHCP or SLAAC mode
+                        rule: has(self.addresses) == (!has(self.mode) || self.mode
+                          == 'ipam')
+                      - message: prefix must be provided in IPAM mode and omitted
+                          in DHCP or SLAAC mode
+                        rule: has(self.prefix) == (!has(self.mode) || self.mode ==
+                          'ipam')
+                      - message: gateway must be provided in IPAM mode and omitted
+                          in DHCP or SLAAC mode
+                        rule: has(self.gateway) == (!has(self.mode) || self.mode ==
+                          'ipam')
                     ipv6Config:
-                      description: |-
-                        ipv6Config contains information about available IPv6 address pools and the gateway.
-                        This can be combined with ipv4Config in order to enable dual stack.
-                        Either IPv4Config or IPv6Config must be provided.
+                      description: ipv6Config selects IPv6 IPAM, DHCP, or SLAAC for
+                        machines in this zone.
                       properties:
                         addresses:
                           description: addresses is a list of IP addresses that can
                             be assigned. This set of addresses can be non-contiguous.
                           items:
                             type: string
+                          minItems: 1
                           type: array
                           x-kubernetes-list-type: set
                         gateway:
@@ -278,24 +319,39 @@ spec:
                         metric:
                           default: 100
                           description: metric is the route priority applied to the
-                            default gateway
+                            IPAM default gateway.
                           format: int32
                           minimum: 0
                           type: integer
+                        mode:
+                          description: mode selects IPAM, DHCP, or IPv6 SLAAC. An
+                            omitted mode preserves the legacy IPAM pool behavior.
+                          enum:
+                          - ipam
+                          - dhcp
+                          - slaac
+                          maxLength: 5
+                          type: string
                         prefix:
                           description: prefix is the network prefix to use.
                           format: int32
                           maximum: 128
                           minimum: 1
                           type: integer
-                      required:
-                      - addresses
-                      - gateway
-                      - prefix
                       type: object
                       x-kubernetes-validations:
-                      - message: IPv6Config addresses must be provided
-                        rule: self.addresses.size() > 0
+                      - message: addresses must be provided in IPAM mode and omitted
+                          in DHCP or SLAAC mode
+                        rule: has(self.addresses) == (!has(self.mode) || self.mode
+                          == 'ipam')
+                      - message: prefix must be provided in IPAM mode and omitted
+                          in DHCP or SLAAC mode
+                        rule: has(self.prefix) == (!has(self.mode) || self.mode ==
+                          'ipam')
+                      - message: gateway must be provided in IPAM mode and omitted
+                          in DHCP or SLAAC mode
+                        rule: has(self.gateway) == (!has(self.mode) || self.mode ==
+                          'ipam')
                     zone:
                       description: zone is the name of your deployment zone.
                       pattern: ^[a-z0-9A-Z](?:[a-z0-9A-Z-_.]{0,61}[a-z0-9A-Z])?$

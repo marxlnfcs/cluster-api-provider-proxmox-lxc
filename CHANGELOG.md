@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add cluster addressing modes for DHCP, IPAM, and IPv6 SLAAC.
+
 ## v0.0.1
 
 - Support Proxmox SDN DHCPv4 and DHCPv6 for LXC clusters without Cluster API IPAM pools.

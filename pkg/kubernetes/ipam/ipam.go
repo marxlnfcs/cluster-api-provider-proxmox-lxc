@@ -260,8 +260,11 @@ func (h *Helper) CreateOrUpdateInClusterIPPool(ctx context.Context) error {
 
 	for _, zoneSpec := range zoneSpecs {
 		for _, poolSpec := range []*infrav1.IPConfigSpec{zoneSpec.IPv4Config, zoneSpec.IPv6Config} {
-			if poolSpec == nil {
+			if !poolSpec.UsesIPAM() {
 				continue
+			}
+			if len(poolSpec.Addresses) == 0 {
+				return ErrMissingAddresses
 			}
 
 			isv4, err := isIPv4(poolSpec.Addresses[0])

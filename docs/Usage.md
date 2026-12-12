@@ -54,24 +54,24 @@ kubectl apply -f cluster.yaml
 
 Reserve `CONTROL_PLANE_ENDPOINT_IP` outside the node address pool. The example uses kube-vip on `eth0` for its control-plane endpoint. Install a compatible CNI after the control-plane API is reachable. The [example bootstrap configuration](../templates/cluster-template.yaml) sets kubelet's `provider-id` from the NoCloud instance ID. Keep that setting when using custom kubeadm bootstrap templates.
 
-## Use Proxmox SDN DHCP
+## Select node addressing
 
-For DHCP-only workloads, omit `ipv4Config` and `ipv6Config` from their `ProxmoxCluster` or `ProxmoxClusterTemplate`. The Cluster API in-cluster IPAM add-on is optional for these workloads. Keep the cluster DNS servers configured.
-
-Set both flags inside `spec.template.spec` of each `ProxmoxMachineTemplate` that should request DHCPv4 and stateful DHCPv6. Set the bridge to the SDN VNet where the leases are served.
+Set the mode for each address family in the `ProxmoxCluster` spec, or in the `ProxmoxClusterTemplate`'s `spec.template.spec`. Point each machine's `net0` bridge at the SDN VNet where the leases or router advertisements are served. Keep the cluster DNS servers configured.
 
 ```yaml
-lxc:
-  bootstrapSSHSecretRef: caplxc-node-ssh
-  dhcp4: true
-  dhcp6: true
-network:
-  networkDevices:
-    - name: net0
-      bridge: dhcp
+ipv4Config:
+  mode: dhcp
+ipv6Config:
+  mode: slaac
 ```
 
-CAPLXC uses DHCP for the enabled families and waits for their addresses before marking the machine ready. With either flag omitted, that family uses a configured IPAM pool or falls back to DHCPv4 or IPv6 SLAAC. For a mixed DHCP and IPAM setup, configure the other family's pool on the cluster. Omit explicit machine `ipPoolRef` entries when either DHCP flag is enabled.
+- `dhcp` requests a DHCPv4 or stateful DHCPv6 address. CAPLXC waits for an address in each enabled DHCP family during provisioning.
+- `slaac` uses IPv6 router advertisements and is available for IPv6 only.
+- `ipam` uses the Cluster API in-cluster IPAM provider. Supply `addresses`, `prefix`, and `gateway`. Existing pools with no `mode` continue to work.
+
+When using DHCP or SLAAC, omit the pool fields for that address family. For mixed setups, configure the other family's pool on the cluster and omit per-machine `ipPoolRef` entries. A machine's selected zone can set its own per-family configuration. Cluster DHCP and SLAAC modes apply to families without a zone override. Addressing changes take effect when CAPLXC configures new containers.
+
+For the published `v0.0.1` CRDs, omit the pool for each dynamic family. Set `lxc.dhcp4` or `lxc.dhcp6` on the machine template for DHCP. IPv6 uses SLAAC when it has no pool and `lxc.dhcp6` is unset. The workload Helm chart can translate its `mode` values into those fields.
 
 Use private IPv4 and IPv6 ULA leased addresses for the containers. You can put the API VIP on a separate bridge by adding a second device named `net1` to the control-plane template, for example `{name: net1, bridge: vmbr0}`. Configure kube-vip to manage the reserved address on `eth1`. CAPLXC leaves that interface unnumbered and uses only `eth0` for machine addresses. Keep `net0` as the sole interface on worker templates.
 

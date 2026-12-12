@@ -61,18 +61,15 @@ type ProxmoxClusterSpec struct {
 	// +optional
 	SchedulerHints *SchedulerHints `json:"schedulerHints,omitempty"`
 
-	// ipv4Config contains information about available IPv4 address pools and the gateway.
-	// This can be combined with ipv6Config in order to enable dual stack.
-	// Omit the pool when Proxmox handles IPv4 assignment for the cluster.
+	// ipv4Config selects IPv4 IPAM or DHCP for the primary interface.
+	// Omit it to preserve the machine's addressing behavior.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self.addresses.size() > 0",message="IPv4Config addresses must be provided"
+	// +kubebuilder:validation:XValidation:rule="!has(self.mode) || self.mode != 'slaac'",message="SLAAC is only supported for IPv6"
 	IPv4Config *IPConfigSpec `json:"ipv4Config,omitempty,omitzero"`
 
-	// ipv6Config contains information about available IPv6 address pools and the gateway.
-	// This can be combined with ipv4Config in order to enable dual stack.
-	// Omit the pool when Proxmox handles IPv6 assignment for the cluster.
+	// ipv6Config selects IPv6 IPAM, DHCP, or SLAAC for the primary interface.
+	// Omit it to preserve the machine's addressing behavior.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self.addresses.size() > 0",message="IPv6Config addresses must be provided"
 	IPv6Config *IPConfigSpec `json:"ipv6Config,omitempty,omitzero"`
 
 	// dnsServers contains information about nameservers used by the machines.
@@ -129,18 +126,13 @@ type ZoneConfigSpec struct {
 	// +required
 	Zone Zone `json:"zone,omitempty"`
 
-	// ipv4Config contains information about available IPv4 address pools and the gateway.
-	// This can be combined with ipv6Config in order to enable dual stack.
-	// Either IPv4Config or IPv6Config must be provided.
+	// ipv4Config selects IPv4 IPAM or DHCP for machines in this zone.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self.addresses.size() > 0",message="IPv4Config addresses must be provided"
+	// +kubebuilder:validation:XValidation:rule="!has(self.mode) || self.mode != 'slaac'",message="SLAAC is only supported for IPv6"
 	IPv4Config *IPConfigSpec `json:"ipv4Config,omitempty,omitzero"`
 
-	// ipv6Config contains information about available IPv6 address pools and the gateway.
-	// This can be combined with ipv4Config in order to enable dual stack.
-	// Either IPv4Config or IPv6Config must be provided.
+	// ipv6Config selects IPv6 IPAM, DHCP, or SLAAC for machines in this zone.
 	// +optional
-	// +kubebuilder:validation:XValidation:rule="self.addresses.size() > 0",message="IPv6Config addresses must be provided"
 	IPv6Config *IPConfigSpec `json:"ipv6Config,omitempty,omitzero"`
 
 	// dnsServers contains information about nameservers used by the machines in this zone.
@@ -150,29 +142,53 @@ type ZoneConfigSpec struct {
 	DNSServers []string `json:"dnsServers,omitempty"`
 }
 
-// IPConfigSpec contains information about available IP config.
+// IPAddressMode selects the source of addresses for an IP family.
+// +kubebuilder:validation:Enum=ipam;dhcp;slaac
+// +kubebuilder:validation:MaxLength=5
+type IPAddressMode string
+
+const (
+	IPAddressModeIPAM  IPAddressMode = "ipam"
+	IPAddressModeDHCP  IPAddressMode = "dhcp"
+	IPAddressModeSLAAC IPAddressMode = "slaac"
+)
+
+// IPConfigSpec configures addressing for an IP family.
+// +kubebuilder:validation:XValidation:rule="has(self.addresses) == (!has(self.mode) || self.mode == 'ipam')",message="addresses must be provided in IPAM mode and omitted in DHCP or SLAAC mode"
+// +kubebuilder:validation:XValidation:rule="has(self.prefix) == (!has(self.mode) || self.mode == 'ipam')",message="prefix must be provided in IPAM mode and omitted in DHCP or SLAAC mode"
+// +kubebuilder:validation:XValidation:rule="has(self.gateway) == (!has(self.mode) || self.mode == 'ipam')",message="gateway must be provided in IPAM mode and omitted in DHCP or SLAAC mode"
 type IPConfigSpec struct {
+	// mode selects IPAM, DHCP, or IPv6 SLAAC. An omitted mode preserves the legacy IPAM pool behavior.
+	// +optional
+	Mode IPAddressMode `json:"mode,omitempty"`
+
 	// addresses is a list of IP addresses that can be assigned. This set of addresses can be non-contiguous.
-	// +required
+	// +optional
 	// +listType=set
+	// +kubebuilder:validation:MinItems=1
 	Addresses []string `json:"addresses,omitempty"`
 
 	// prefix is the network prefix to use.
-	// +required
+	// +optional
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=128
 	Prefix int32 `json:"prefix,omitempty"`
 
 	// gateway is the network gateway
-	// +required
+	// +optional
 	// +kubebuilder:validation:MinLength=1
 	Gateway string `json:"gateway,omitempty"`
 
-	// metric is the route priority applied to the default gateway
+	// metric is the route priority applied to the IPAM default gateway.
 	// +optional
 	// +default=100
 	// +kubebuilder:validation:Minimum=0
 	Metric *int32 `json:"metric,omitempty"`
+}
+
+// UsesIPAM reports whether this configuration defines an IPAM pool.
+func (c *IPConfigSpec) UsesIPAM() bool {
+	return c != nil && (c.Mode == "" || c.Mode == IPAddressModeIPAM)
 }
 
 // SchedulerHints allows to pass the scheduler instructions to (dis)allow over- or enforce underprovisioning of resources.

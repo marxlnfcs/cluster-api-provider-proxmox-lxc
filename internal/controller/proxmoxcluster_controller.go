@@ -251,21 +251,22 @@ func (r *ProxmoxClusterReconciler) reconcileIPAM(ctx context.Context, clusterSco
 
 	proxmoxCluster := clusterScope.ProxmoxCluster
 	ipPools := []string{}
-	if proxmoxCluster.Spec.IPv4Config != nil {
+	if proxmoxCluster.Spec.IPv4Config.UsesIPAM() {
 		ipPools = append(ipPools, ipam.InClusterPoolFormat(proxmoxCluster, nil, infrav1.IPv4Format))
 	}
-	if proxmoxCluster.Spec.IPv6Config != nil {
+	if proxmoxCluster.Spec.IPv6Config.UsesIPAM() {
 		ipPools = append(ipPools, ipam.InClusterPoolFormat(proxmoxCluster, nil, infrav1.IPv6Format))
 	}
 	for _, zone := range proxmoxCluster.Spec.ZoneConfigs {
-		if zone.IPv4Config != nil {
+		if zone.IPv4Config.UsesIPAM() {
 			ipPools = append(ipPools, ipam.InClusterPoolFormat(proxmoxCluster, zone.Zone, infrav1.IPv4Format))
 		}
-		if zone.IPv6Config != nil {
+		if zone.IPv6Config.UsesIPAM() {
 			ipPools = append(ipPools, ipam.InClusterPoolFormat(proxmoxCluster, zone.Zone, infrav1.IPv6Format))
 		}
 	}
 
+	pools := make([]client.Object, 0, len(ipPools))
 	for _, poolName := range ipPools {
 		pool, err := clusterScope.IPAMHelper.GetIPPool(ctx, corev1.TypedLocalObjectReference{
 			APIGroup: consts.GetIPAMInClusterAPIGroup(),
@@ -279,7 +280,12 @@ func (r *ProxmoxClusterReconciler) reconcileIPAM(ctx context.Context, clusterSco
 
 			return ctrl.Result{}, err
 		}
-		clusterScope.ProxmoxCluster.SetInClusterIPPoolRef(pool)
+		pools = append(pools, pool)
+	}
+	proxmoxCluster.Status.InClusterIPPoolRef = nil
+	proxmoxCluster.Status.InClusterZoneRef = nil
+	for _, pool := range pools {
+		proxmoxCluster.SetInClusterIPPoolRef(pool)
 	}
 
 	return reconcile.Result{}, nil

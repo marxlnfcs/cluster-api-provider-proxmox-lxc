@@ -77,14 +77,66 @@ func networkDevice(network *infrav1.NetworkSpec, name infrav1.NetName) *infrav1.
 	return nil
 }
 
-func containerOptions(ctx context.Context, m *scope.MachineScope, container *pve.Container) (map[string]any, bool, error) {
+type addressSettings struct {
+	ipv4, ipv6               infrav1.IPAddressMode
+	useIPv4Pool, useIPv6Pool bool
+}
+
+func machineAddressSettings(m *scope.MachineScope) addressSettings {
+	spec := &m.ProxmoxMachine.Spec
+	cluster := &m.InfraCluster.ProxmoxCluster.Spec
+	v4, v6 := cluster.IPv4Config, cluster.IPv6Config
+	zone := ptr.Deref(spec.Network.Zone, "default")
+	if zone != "default" {
+		// IPAM pools belong to their zone. Fallback to cluster-wide DHCP or SLAAC.
+		if v4.UsesIPAM() {
+			v4 = nil
+		}
+		if v6.UsesIPAM() {
+			v6 = nil
+		}
+		for _, config := range cluster.ZoneConfigs {
+			if ptr.Deref(config.Zone, "default") != zone {
+				continue
+			}
+			if config.IPv4Config != nil {
+				v4 = config.IPv4Config
+			}
+			if config.IPv6Config != nil {
+				v6 = config.IPv6Config
+			}
+			break
+		}
+	}
+	device := networkDevice(spec.Network, infrav1.DefaultNetworkDevice)
+	ipv4 := addressMode(v4, spec.LXC.DHCP4)
+	ipv6 := addressMode(v6, spec.LXC.DHCP6)
+	return addressSettings{
+		ipv4:        ipv4,
+		ipv6:        ipv6,
+		useIPv4Pool: v4.UsesIPAM() && (ipv4 == infrav1.IPAddressModeIPAM || (ipv4 == "" && ptr.Deref(device.DefaultIPv4, true))),
+		useIPv6Pool: v6.UsesIPAM() && (ipv6 == infrav1.IPAddressModeIPAM || (ipv6 == "" && ptr.Deref(device.DefaultIPv6, true))),
+	}
+}
+
+func addressMode(config *infrav1.IPConfigSpec, legacyDHCP bool) infrav1.IPAddressMode {
+	if config != nil && config.Mode != "" {
+		return config.Mode
+	}
+	if legacyDHCP {
+		return infrav1.IPAddressModeDHCP
+	}
+	return ""
+}
+
+func containerOptions(ctx context.Context, m *scope.MachineScope, container *pve.Container, settings addressSettings) (map[string]any, bool, error) {
 	spec := &m.ProxmoxMachine.Spec
 	device := *networkDevice(spec.Network, infrav1.DefaultNetworkDevice)
-	addresses, ready, err := resolveAddresses(ctx, m, device)
+	addresses, ready, err := resolveAddresses(ctx, m, device, settings)
 	if err != nil || !ready {
 		return nil, false, err
 	}
-	netConfig, err := buildNetwork(device, addresses, spec.LXC.DHCP6)
+	netConfig, err := buildNetwork(device, addresses, settings.ipv6 == infrav1.IPAddressModeDHCP)
 	if err != nil {
 		return nil, false, err
 	}
@@ -120,23 +172,22 @@ func containerOptions(ctx context.Context, m *scope.MachineScope, container *pve
 	return options, true, nil
 }
 
-func resolveAddresses(ctx context.Context, m *scope.MachineScope, device infrav1.NetworkDevice) ([]ipamv1.IPAddress, bool, error) {
+func resolveAddresses(ctx context.Context, m *scope.MachineScope, device infrav1.NetworkDevice, settings addressSettings) ([]ipamv1.IPAddress, bool, error) {
 	pools := slices.Clone(device.IPPoolRef)
-	lxc := m.ProxmoxMachine.Spec.LXC
-	useIPv4Pool := !lxc.DHCP4 && ptr.Deref(device.DefaultIPv4, true)
-	useIPv6Pool := !lxc.DHCP6 && ptr.Deref(device.DefaultIPv6, true)
-	cluster := &m.InfraCluster.ProxmoxCluster.Spec
-	hasDefaultPools := cluster.IPv4Config != nil || cluster.IPv6Config != nil || len(cluster.ZoneConfigs) != 0
-	if hasDefaultPools && (useIPv4Pool || useIPv6Pool) {
+	if settings.useIPv4Pool || settings.useIPv6Pool {
 		clusterPools, err := m.IPAMHelper.GetInClusterPools(ctx, m.ProxmoxMachine)
 		if err != nil {
 			return nil, false, err
 		}
-		if useIPv4Pool && clusterPools.IPv4 != nil {
+		if settings.useIPv4Pool && clusterPools.IPv4 != nil {
 			pools = addPool(pools, clusterPools.IPv4.PoolRef)
 		}
-		if useIPv6Pool && clusterPools.IPv6 != nil {
+		if settings.useIPv6Pool && clusterPools.IPv6 != nil {
 			pools = addPool(pools, clusterPools.IPv6.PoolRef)
+		}
+		if settings.ipv4 == infrav1.IPAddressModeIPAM && clusterPools.IPv4 == nil ||
+			settings.ipv6 == infrav1.IPAddressModeIPAM && clusterPools.IPv6 == nil {
+			return nil, false, nil
 		}
 	}
 	addresses := make([]ipamv1.IPAddress, 0, len(pools))
@@ -234,7 +285,7 @@ func retainMAC(settings, previous string) string {
 	return settings
 }
 
-func machineAddresses(ctx context.Context, api proxmox.Client, container *pve.Container, controlPlaneEndpoint string, lxc *infrav1.LXCSpec) ([]clusterv1.MachineAddress, error) {
+func machineAddresses(ctx context.Context, api proxmox.Client, container *pve.Container, controlPlaneEndpoint string, waitForIPv4, waitForIPv6 bool) ([]clusterv1.MachineAddress, error) {
 	guestAddresses, err := api.ContainerAddresses(ctx, container)
 	if err != nil {
 		return nil, err
@@ -259,7 +310,7 @@ func machineAddresses(ctx context.Context, api proxmox.Client, container *pve.Co
 			addresses = append(addresses, clusterv1.MachineAddress{Type: clusterv1.MachineInternalIP, Address: addr.String()})
 		}
 	}
-	if (lxc.DHCP4 && !hasIPv4) || (lxc.DHCP6 && !hasIPv6) {
+	if (waitForIPv4 && !hasIPv4) || (waitForIPv6 && !hasIPv6) {
 		return nil, nil
 	}
 	return addresses, nil

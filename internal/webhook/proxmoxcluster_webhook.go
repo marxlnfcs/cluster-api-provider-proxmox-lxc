@@ -134,7 +134,7 @@ func validateControlPlaneEndpoint(spec *infrav1.ProxmoxClusterSpec, gk schema.Gr
 	}
 
 	// IPv4
-	if spec.IPv4Config != nil {
+	if spec.IPv4Config.UsesIPAM() {
 		set, err := buildSetFromAddresses(spec.IPv4Config.Addresses)
 		if err != nil {
 			return apierrors.NewInvalid(
@@ -158,7 +158,7 @@ func validateControlPlaneEndpoint(spec *infrav1.ProxmoxClusterSpec, gk schema.Gr
 	}
 
 	// IPv6
-	if spec.IPv6Config != nil {
+	if spec.IPv6Config.UsesIPAM() {
 		set6, err := buildSetFromAddresses(spec.IPv6Config.Addresses)
 		if err != nil {
 			return apierrors.NewInvalid(

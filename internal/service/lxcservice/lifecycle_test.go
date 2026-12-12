@@ -58,10 +58,33 @@ func lxcMachine() *infrav1.ProxmoxMachine {
 	return p
 }
 
+func TestMachineAddressSettings(t *testing.T) {
+	machine := lxcMachine()
+	machine.Spec.LXC.DHCP6 = true
+	cluster := &infrav1.ProxmoxCluster{Spec: infrav1.ProxmoxClusterSpec{
+		IPv4Config: &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeIPAM},
+		IPv6Config: &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeSLAAC},
+		ZoneConfigs: []infrav1.ZoneConfigSpec{{
+			Zone:       new("zone-a"),
+			IPv4Config: &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP},
+		}},
+	}}
+	m := &scope.MachineScope{ProxmoxMachine: machine, InfraCluster: &scope.ClusterScope{ProxmoxCluster: cluster}}
+
+	require.Equal(t, addressSettings{
+		ipv4: infrav1.IPAddressModeIPAM, ipv6: infrav1.IPAddressModeSLAAC, useIPv4Pool: true,
+	}, machineAddressSettings(m))
+	machine.Spec.Network.Zone = new("zone-a")
+	require.Equal(t, addressSettings{
+		ipv4: infrav1.IPAddressModeDHCP, ipv6: infrav1.IPAddressModeSLAAC,
+	}, machineAddressSettings(m))
+	cluster.Spec.IPv6Config = nil
+	require.Equal(t, infrav1.IPAddressModeDHCP, machineAddressSettings(m).ipv6)
+}
+
 func TestReconcileLXC(t *testing.T) {
 	ctx := context.Background()
 	p := lxcMachine()
-	p.Spec.LXC.DHCP4, p.Spec.LXC.DHCP6 = true, true
 	p.Spec.Network.NetworkDevices = []infrav1.NetworkDevice{
 		{Name: "net1", Bridge: new("vmbr0")},
 		{Name: "net0", Bridge: new("dhcp")},
@@ -78,6 +101,8 @@ func TestReconcileLXC(t *testing.T) {
 		},
 	).Build()
 	cluster := &scope.ClusterScope{ProxmoxClient: api, ProxmoxCluster: &infrav1.ProxmoxCluster{}}
+	cluster.ProxmoxCluster.Spec.IPv4Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
+	cluster.ProxmoxCluster.Spec.IPv6Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
 	cluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host = "192.0.2.9"
 	m, err := scope.NewMachineScope(scope.MachineScopeParams{
 		Client: reader, APIReader: reader, Cluster: &clusterv1.Cluster{}, ProxmoxMachine: p, InfraCluster: cluster,
@@ -282,7 +307,7 @@ func TestContainerOptionsRemovesInheritedVIPInterface(t *testing.T) {
 		}},
 	}
 
-	options, ready, err := containerOptions(t.Context(), m, container)
+	options, ready, err := containerOptions(t.Context(), m, container, machineAddressSettings(m))
 	require.NoError(t, err)
 	require.True(t, ready)
 	require.Equal(t, "net1", options["delete"])

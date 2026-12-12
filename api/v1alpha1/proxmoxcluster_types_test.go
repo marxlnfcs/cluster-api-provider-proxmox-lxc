@@ -129,7 +129,7 @@ var _ = Describe("ProxmoxCluster Test", func() {
 			dc := defaultCluster()
 			dc.Spec.IPv4Config.Addresses = []string{}
 
-			Expect(k8sClient.Create(context.Background(), dc)).Should(MatchError(ContainSubstring("spec.ipv4Config.addresses: Required value")))
+			Expect(k8sClient.Create(context.Background(), dc)).Should(MatchError(ContainSubstring("addresses must be provided in IPAM mode")))
 		})
 
 		It("Should not allow prefix higher than 128", func() {
@@ -144,6 +144,25 @@ var _ = Describe("ProxmoxCluster Test", func() {
 			dc.Spec.IPv6Config = nil
 			dc.Spec.IPv4Config = nil
 			Expect(k8sClient.Create(context.Background(), dc)).To(Succeed())
+		})
+
+		It("accepts DHCPv4 and SLAAC without pools", func() {
+			dc := defaultCluster()
+			dc.Spec.IPv4Config = &IPConfigSpec{Mode: IPAddressModeDHCP}
+			dc.Spec.IPv6Config = &IPConfigSpec{Mode: IPAddressModeSLAAC}
+			Expect(k8sClient.Create(context.Background(), dc)).To(Succeed())
+		})
+
+		It("rejects SLAAC for IPv4", func() {
+			dc := defaultCluster()
+			dc.Spec.IPv4Config = &IPConfigSpec{Mode: IPAddressModeSLAAC}
+			Expect(k8sClient.Create(context.Background(), dc)).To(MatchError(ContainSubstring("SLAAC is only supported for IPv6")))
+		})
+
+		It("rejects pool fields in DHCP mode", func() {
+			dc := defaultCluster()
+			dc.Spec.IPv4Config.Mode = IPAddressModeDHCP
+			Expect(k8sClient.Create(context.Background(), dc)).To(MatchError(ContainSubstring("omitted in DHCP or SLAAC mode")))
 		})
 	})
 
@@ -165,7 +184,7 @@ var _ = Describe("ProxmoxCluster Test", func() {
 				Addresses: []string{},
 				Prefix:    0,
 			}
-			Expect(k8sClient.Create(context.Background(), dc)).Should(MatchError(ContainSubstring("spec.ipv6Config.addresses: Required value")))
+			Expect(k8sClient.Create(context.Background(), dc)).Should(MatchError(ContainSubstring("addresses must be provided in IPAM mode")))
 		})
 
 		It("Should not allow prefix higher than 128", func() {

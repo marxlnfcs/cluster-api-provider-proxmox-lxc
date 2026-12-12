@@ -29,6 +29,12 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		return false, errors.New("cannot provision without Proxmox credentials")
 	}
 	pm := m.ProxmoxMachine
+	settings := machineAddressSettings(m)
+	if (pm.Status.LXC == nil || !pm.Status.LXC.Configured) &&
+		(settings.ipv4 == infrav1.IPAddressModeDHCP || settings.ipv6 == infrav1.IPAddressModeDHCP || settings.ipv6 == infrav1.IPAddressModeSLAAC) &&
+		len(networkDevice(pm.Spec.Network, infrav1.DefaultNetworkDevice).IPPoolRef) != 0 {
+		return false, errors.New("DHCP and SLAAC cannot be combined with explicit net0 ipPoolRef entries; use the cluster IPAM pool for the other family")
+	}
 	target := pm.Spec.LXC.TargetNode
 	if target == "" {
 		target = pm.GetSourceNode()
@@ -112,7 +118,7 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		if container.Status != "stopped" {
 			return false, fmt.Errorf("LXC container %d must be stopped before initial configuration", status.ID)
 		}
-		options, ready, err := containerOptions(ctx, m, container)
+		options, ready, err := containerOptions(ctx, m, container, settings)
 		if !ready || err != nil {
 			return false, err
 		}
@@ -130,14 +136,17 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		return false, nil
 	}
 
+	waitForIPv4, waitForIPv6 := pm.Spec.LXC.DHCP4, pm.Spec.LXC.DHCP6
 	if !ptr.Deref(pm.Status.Initialization.Provisioned, false) {
 		done, err := reconcileBootstrap(ctx, m, reader, api, bootstrap, container)
 		if err != nil || !done {
 			return false, err
 		}
+		waitForIPv4 = settings.ipv4 == infrav1.IPAddressModeDHCP
+		waitForIPv6 = settings.ipv6 == infrav1.IPAddressModeDHCP
 	}
 
-	addresses, err := machineAddresses(ctx, api, container, m.InfraCluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host, pm.Spec.LXC)
+	addresses, err := machineAddresses(ctx, api, container, m.InfraCluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host, waitForIPv4, waitForIPv6)
 	if err != nil || len(addresses) == 0 {
 		return false, err
 	}

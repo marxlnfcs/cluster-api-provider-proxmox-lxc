@@ -88,9 +88,10 @@ var _ = Describe("Controller Test", func() {
 			Should(Succeed())
 	})
 
-	It("marks a DHCP-only cluster provisioned without creating IP pools", func() {
+	It("marks a DHCPv4 and SLAAC cluster provisioned without creating IP pools", func() {
 		cl := buildProxmoxCluster(clusterName)
-		cl.Spec.IPv4Config = nil
+		cl.Spec.IPv4Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
+		cl.Spec.IPv6Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeSLAAC}
 		g.Expect(k8sClient.Create(testEnv.GetContext(), &cl)).NotTo(HaveOccurred())
 		defer cleanupResources(testEnv.GetContext(), g, cl)
 
@@ -136,6 +137,7 @@ var _ = Describe("Controller Test", func() {
 		It("Should successfully create IPAM IPv6 related resources", func() {
 			cl := buildProxmoxCluster(clusterName)
 			cl.Spec.IPv6Config = &infrav1.IPConfigSpec{
+				Mode:      infrav1.IPAddressModeIPAM,
 				Addresses: []string{"2001:db8::/64"},
 				Prefix:    64,
 				Gateway:   "2001:db8::1",
