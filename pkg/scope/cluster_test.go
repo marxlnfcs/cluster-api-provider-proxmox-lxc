@@ -43,11 +43,11 @@ func TestNewClusterScope_MissingParams(t *testing.T) {
 		name   string
 		params ClusterScopeParams
 	}{
-		{"missing client", ClusterScopeParams{Cluster: &clusterv1.Cluster{}, ProxmoxCluster: &infrav1.ProxmoxCluster{}, ProxmoxClient: &goproxmox.APIClient{}, IPAMHelper: &ipam.Helper{}}},
-		{"missing cluster", ClusterScopeParams{Client: k8sClient, ProxmoxCluster: &infrav1.ProxmoxCluster{}, ProxmoxClient: &goproxmox.APIClient{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing client", ClusterScopeParams{Cluster: &clusterv1.Cluster{}, ProxmoxLxcCluster: &infrav1.ProxmoxLxcCluster{}, ProxmoxClient: &goproxmox.APIClient{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing cluster", ClusterScopeParams{Client: k8sClient, ProxmoxLxcCluster: &infrav1.ProxmoxLxcCluster{}, ProxmoxClient: &goproxmox.APIClient{}, IPAMHelper: &ipam.Helper{}}},
 		{"missing proxmox cluster", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxClient: &goproxmox.APIClient{}, IPAMHelper: &ipam.Helper{}}},
-		{"missing ipam helper", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxCluster: &infrav1.ProxmoxCluster{}, ProxmoxClient: &goproxmox.APIClient{}}},
-		{"missing proxmox client", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxCluster: &infrav1.ProxmoxCluster{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing ipam helper", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxLxcCluster: &infrav1.ProxmoxLxcCluster{}, ProxmoxClient: &goproxmox.APIClient{}}},
+		{"missing proxmox client", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxLxcCluster: &infrav1.ProxmoxLxcCluster{}, IPAMHelper: &ipam.Helper{}}},
 	}
 
 	for _, test := range tests {
@@ -61,16 +61,16 @@ func TestNewClusterScope_MissingParams(t *testing.T) {
 func TestNewClusterScope_MissingProxmoxClient(t *testing.T) {
 	k8sClient := getFakeClient(t)
 
-	proxmoxCluster := &infrav1.ProxmoxCluster{
+	proxmoxCluster := &infrav1.ProxmoxLxcCluster{
 		TypeMeta: metav1.TypeMeta{
 			APIVersion: infrav1.GroupVersion.String(),
-			Kind:       "ProxmoxCluster",
+			Kind:       "ProxmoxLxcCluster",
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "proxmoxcluster",
+			Name:      "proxmoxlxccluster",
 			Namespace: "default",
 		},
-		Spec: infrav1.ProxmoxClusterSpec{
+		Spec: infrav1.ProxmoxLxcClusterSpec{
 			AllowedNodes: []string{"pve", "pve-2"},
 		},
 	}
@@ -79,14 +79,14 @@ func TestNewClusterScope_MissingProxmoxClient(t *testing.T) {
 		name   string
 		params ClusterScopeParams
 	}{
-		{"missing proxmox client in ref", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxCluster: proxmoxCluster, IPAMHelper: &ipam.Helper{}}},
+		{"missing proxmox client in ref", ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxLxcCluster: proxmoxCluster, IPAMHelper: &ipam.Helper{}}},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			_, err := NewClusterScope(test.params)
 			require.Error(t, err)
-			cond := conditions.Get(proxmoxCluster, infrav1.ProxmoxClusterProxmoxAvailableCondition)
+			cond := conditions.Get(proxmoxCluster, infrav1.ProxmoxLxcClusterProxmoxAvailableCondition)
 			require.NotNil(t, cond)
 			require.Equal(t, metav1.ConditionFalse, cond.Status)
 		})
@@ -96,16 +96,16 @@ func TestNewClusterScope_MissingProxmoxClient(t *testing.T) {
 func TestNewClusterScope_SetupProxmoxClient(t *testing.T) {
 	k8sClient := getFakeClient(t)
 
-	proxmoxCluster := &infrav1.ProxmoxCluster{
+	proxmoxCluster := &infrav1.ProxmoxLxcCluster{
 		TypeMeta: metav1.TypeMeta{
 			APIVersion: infrav1.GroupVersion.String(),
-			Kind:       "ProxmoxCluster",
+			Kind:       "ProxmoxLxcCluster",
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "proxmoxcluster",
+			Name:      "proxmoxlxccluster",
 			Namespace: "default",
 		},
-		Spec: infrav1.ProxmoxClusterSpec{
+		Spec: infrav1.ProxmoxLxcClusterSpec{
 			AllowedNodes: []string{"pve", "pve-2"},
 			CredentialsRef: &corev1.SecretReference{
 				Name:      "test-secret",
@@ -114,7 +114,7 @@ func TestNewClusterScope_SetupProxmoxClient(t *testing.T) {
 		},
 	}
 
-	params := ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxCluster: proxmoxCluster, IPAMHelper: &ipam.Helper{}}
+	params := ClusterScopeParams{Client: k8sClient, Cluster: &clusterv1.Cluster{}, ProxmoxLxcCluster: proxmoxCluster, IPAMHelper: &ipam.Helper{}}
 	_, err := NewClusterScope(params)
 	require.Error(t, err)
 
@@ -137,7 +137,7 @@ func TestNewClusterScope_SetupProxmoxClient(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestListProxmoxMachinesForCluster(t *testing.T) {
+func TestListProxmoxLxcMachinesForCluster(t *testing.T) {
 	k8sClient := getFakeClient(t)
 	proxmoxClient := proxmoxtest.NewMockClient(t)
 
@@ -147,23 +147,23 @@ func TestListProxmoxMachinesForCluster(t *testing.T) {
 			Kind:       "Cluster",
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "proxmoxcluster",
+			Name:      "proxmoxlxccluster",
 			Namespace: "default",
 		},
 	}
 	err := k8sClient.Create(context.Background(), cluster)
 	require.NoError(t, err)
 
-	proxmoxCluster := &infrav1.ProxmoxCluster{
+	proxmoxCluster := &infrav1.ProxmoxLxcCluster{
 		TypeMeta: metav1.TypeMeta{
 			APIVersion: infrav1.GroupVersion.String(),
-			Kind:       "ProxmoxCluster",
+			Kind:       "ProxmoxLxcCluster",
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "proxmoxcluster",
+			Name:      "proxmoxlxccluster",
 			Namespace: "default",
 		},
-		Spec: infrav1.ProxmoxClusterSpec{
+		Spec: infrav1.ProxmoxLxcClusterSpec{
 			AllowedNodes: []string{"pve", "pve-2"},
 			CredentialsRef: &corev1.SecretReference{
 				Name:      "test-secret",
@@ -189,12 +189,12 @@ func TestListProxmoxMachinesForCluster(t *testing.T) {
 	err = k8sClient.Create(context.Background(), &creds)
 	require.NoError(t, err)
 
-	params := ClusterScopeParams{Client: k8sClient, Cluster: cluster, ProxmoxCluster: proxmoxCluster, ProxmoxClient: proxmoxClient, IPAMHelper: &ipam.Helper{}}
+	params := ClusterScopeParams{Client: k8sClient, Cluster: cluster, ProxmoxLxcCluster: proxmoxCluster, ProxmoxClient: proxmoxClient, IPAMHelper: &ipam.Helper{}}
 	clusterScope, err := NewClusterScope(params)
 	require.NoError(t, err)
 
-	expectedMachineList := &infrav1.ProxmoxMachineList{
-		Items: []infrav1.ProxmoxMachine{
+	expectedMachineList := &infrav1.ProxmoxLxcMachineList{
+		Items: []infrav1.ProxmoxLxcMachine{
 			{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "machine01",
@@ -223,7 +223,7 @@ func TestListProxmoxMachinesForCluster(t *testing.T) {
 		expectedMachineList.Items[machineIdx].ResourceVersion = "1"
 	}
 
-	unexpectedMachine := &infrav1.ProxmoxMachine{
+	unexpectedMachine := &infrav1.ProxmoxLxcMachine{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "other-cluster-machine01",
 			Namespace: "default",
@@ -235,7 +235,7 @@ func TestListProxmoxMachinesForCluster(t *testing.T) {
 	err = k8sClient.Create(context.Background(), unexpectedMachine)
 	require.NoError(t, err)
 
-	machines, err := clusterScope.ListProxmoxMachinesForCluster(context.Background())
+	machines, err := clusterScope.ListProxmoxLxcMachinesForCluster(context.Background())
 
 	require.NoError(t, err)
 	require.Equal(t, expectedMachineList.Items, machines)

@@ -29,35 +29,35 @@ import (
 	infrav1 "github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1"
 )
 
-var _ admission.CustomValidator = &ProxmoxClusterTemplate{}
+var _ admission.CustomValidator = &ProxmoxLxcClusterTemplate{}
 
-// ProxmoxClusterTemplate is a type that implements
+// ProxmoxLxcClusterTemplate is a type that implements
 // the interfaces from the admission package.
-type ProxmoxClusterTemplate struct{}
+type ProxmoxLxcClusterTemplate struct{}
 
 // SetupWebhookWithManager sets up the webhook with the
 // custom interfaces.
-func (p *ProxmoxClusterTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
+func (p *ProxmoxLxcClusterTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr).
-		For(&infrav1.ProxmoxClusterTemplate{}).
+		For(&infrav1.ProxmoxLxcClusterTemplate{}).
 		WithValidator(p).
 		WithDefaulter(p).
 		Complete()
 }
 
-// +kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxclustertemplate,mutating=false,failurePolicy=fail,matchPolicy=Exact,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclustertemplates,versions=v1alpha1,name=validation.proxmoxclustertemplate.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
-// +kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxclustertemplate,mutating=true,failurePolicy=fail,matchPolicy=Exact,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclustertemplates,versions=v1alpha1,name=default.proxmoxclustertemplate.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcclustertemplate,mutating=false,failurePolicy=fail,matchPolicy=Exact,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclustertemplates,versions=v1alpha1,name=validation.proxmoxlxcclustertemplate.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcclustertemplate,mutating=true,failurePolicy=fail,matchPolicy=Exact,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclustertemplates,versions=v1alpha1,name=default.proxmoxlxcclustertemplate.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
 
-// Default implements the defaulting (mutating) webhook for ProxmoxCluster.
-func (p *ProxmoxClusterTemplate) Default(_ context.Context, _ runtime.Object) error {
+// Default implements the defaulting (mutating) webhook for ProxmoxLxcCluster.
+func (p *ProxmoxLxcClusterTemplate) Default(_ context.Context, _ runtime.Object) error {
 	return nil
 }
 
 // ValidateCreate implements the creation validation function.
-func (*ProxmoxClusterTemplate) ValidateCreate(_ context.Context, obj runtime.Object) (warnings admission.Warnings, err error) {
-	cluster, ok := obj.(*infrav1.ProxmoxClusterTemplate)
+func (*ProxmoxLxcClusterTemplate) ValidateCreate(_ context.Context, obj runtime.Object) (warnings admission.Warnings, err error) {
+	cluster, ok := obj.(*infrav1.ProxmoxLxcClusterTemplate)
 	if !ok {
-		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxClusterTemplate but got %T", obj))
+		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxLxcClusterTemplate but got %T", obj))
 	}
 
 	if err := validateControlPlaneEndpoint(&cluster.Spec.Template.Spec, cluster.GroupVersionKind().GroupKind(), cluster.GetName()); err != nil {
@@ -69,15 +69,15 @@ func (*ProxmoxClusterTemplate) ValidateCreate(_ context.Context, obj runtime.Obj
 }
 
 // ValidateDelete implements the deletion validation function.
-func (*ProxmoxClusterTemplate) ValidateDelete(_ context.Context, _ runtime.Object) (admission.Warnings, error) {
+func (*ProxmoxLxcClusterTemplate) ValidateDelete(_ context.Context, _ runtime.Object) (admission.Warnings, error) {
 	return nil, nil
 }
 
 // ValidateUpdate implements the update validation function.
-func (*ProxmoxClusterTemplate) ValidateUpdate(_ context.Context, _ runtime.Object, newObj runtime.Object) (warnings admission.Warnings, err error) {
-	newCluster, ok := newObj.(*infrav1.ProxmoxClusterTemplate)
+func (*ProxmoxLxcClusterTemplate) ValidateUpdate(_ context.Context, _ runtime.Object, newObj runtime.Object) (warnings admission.Warnings, err error) {
+	newCluster, ok := newObj.(*infrav1.ProxmoxLxcClusterTemplate)
 	if !ok {
-		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxClusterTemplate but got %T", newCluster))
+		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxLxcClusterTemplate but got %T", newCluster))
 	}
 
 	if err := validateControlPlaneEndpoint(&newCluster.Spec.Template.Spec, newCluster.GroupVersionKind().GroupKind(), newCluster.GetName()); err != nil {

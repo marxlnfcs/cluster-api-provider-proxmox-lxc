@@ -1,14 +1,14 @@
 ---
-apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
-kind: ProxmoxClusterTemplate
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxLxcClusterTemplate
 metadata:
   labels:
-    app.kubernetes.io/name: proxmoxclustertemplate
-    app.kubernetes.io/instance: proxmoxclustertemplate-sample
+    app.kubernetes.io/name: proxmoxlxcclustertemplate
+    app.kubernetes.io/instance: proxmoxlxcclustertemplate-sample
     app.kubernetes.io/part-of: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/created-by: cluster-api-provider-proxmox-lxc
-  name: proxmoxclustertemplate-sample
+  name: proxmoxlxcclustertemplate-sample
 spec:
   template:
     spec:

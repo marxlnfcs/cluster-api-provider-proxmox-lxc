@@ -10,16 +10,16 @@ spec:
     pods:
       cidrBlocks: ["192.168.0.0/16"]
   infrastructureRef:
-    apiGroup: infrastructure.caplxc.cluster.x-k8s.io
-    kind: ProxmoxCluster
+    apiGroup: infrastructure.cluster.x-k8s.io
+    kind: ProxmoxLxcCluster
     name: "${CLUSTER_NAME}"
   controlPlaneRef:
     kind: KubeadmControlPlane
     apiGroup: controlplane.cluster.x-k8s.io
     name: "${CLUSTER_NAME}-control-plane"
 ---
-apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
-kind: ProxmoxCluster
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxLxcCluster
 metadata:
   name: "${CLUSTER_NAME}"
   labels:
@@ -44,8 +44,8 @@ spec:
   machineTemplate:
     spec:
       infrastructureRef:
-        kind: ProxmoxMachineTemplate
-        apiGroup: infrastructure.caplxc.cluster.x-k8s.io
+        kind: ProxmoxLxcMachineTemplate
+        apiGroup: infrastructure.cluster.x-k8s.io
         name: "${CLUSTER_NAME}-control-plane"
   kubeadmConfigSpec:
     users:
@@ -169,8 +169,8 @@ spec:
             value: "proxmox://{{ ds.meta_data.instance_id }}"
   version: "${KUBERNETES_VERSION}"
 ---
-kind: ProxmoxMachineTemplate
-apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxLxcMachineTemplate
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
 metadata:
   name: "${CLUSTER_NAME}-control-plane"
 spec:
@@ -213,11 +213,11 @@ spec:
           kind: KubeadmConfigTemplate
       infrastructureRef:
         name: "${CLUSTER_NAME}-worker"
-        apiGroup: infrastructure.caplxc.cluster.x-k8s.io
-        kind: ProxmoxMachineTemplate
+        apiGroup: infrastructure.cluster.x-k8s.io
+        kind: ProxmoxLxcMachineTemplate
 ---
-apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
-kind: ProxmoxMachineTemplate
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxLxcMachineTemplate
 metadata:
   name: "${CLUSTER_NAME}-worker"
 spec:

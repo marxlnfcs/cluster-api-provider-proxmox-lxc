@@ -4,16 +4,18 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.19.0
-  name: proxmoxclusters.infrastructure.caplxc.cluster.x-k8s.io
+  name: proxmoxlxcclusters.infrastructure.cluster.x-k8s.io
 spec:
-  group: infrastructure.caplxc.cluster.x-k8s.io
+  group: infrastructure.cluster.x-k8s.io
   names:
     categories:
     - cluster-api
-    kind: ProxmoxCluster
-    listKind: ProxmoxClusterList
-    plural: proxmoxclusters
-    singular: proxmoxcluster
+    kind: ProxmoxLxcCluster
+    listKind: ProxmoxLxcClusterList
+    plural: proxmoxlxcclusters
+    shortNames:
+    - plxcc
+    singular: proxmoxlxccluster
   scope: Namespaced
   versions:
   - additionalPrinterColumns:
@@ -32,7 +34,7 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: ProxmoxCluster is the Schema for the proxmoxclusters API.
+        description: ProxmoxLxcCluster is the Schema for the proxmoxlxcclusters API.
         properties:
           apiVersion:
             description: |-
@@ -87,7 +89,7 @@ spec:
                 description: |-
                   credentialsRef is a reference to a Secret that contains the credentials to use for provisioning this cluster. If not
                   supplied then the credentials of the controller will be used.
-                  if no namespace is provided, the namespace of the ProxmoxCluster will be used.
+                  if no namespace is provided, the namespace of the ProxmoxLxcCluster will be used.
                 properties:
                   name:
                     description: name is unique within a namespace to reference a
@@ -372,7 +374,7 @@ spec:
             properties:
               conditions:
                 description: |-
-                  conditions represents the observations of a ProxmoxCluster's current state.
+                  conditions represents the observations of a ProxmoxLxcCluster's current state.
                   Known condition types are Ready, ProxmoxAvailable and Paused.
                 items:
                   description: Condition contains details for one aspect of the current
@@ -502,7 +504,7 @@ spec:
                 x-kubernetes-list-type: map
               initialization:
                 description: |-
-                  initialization provides observations of the ProxmoxCluster initialization process.
+                  initialization provides observations of the ProxmoxLxcCluster initialization process.
                   NOTE: Fields in this struct are part of the Cluster API contract and are used to orchestrate initial Cluster provisioning.
                 minProperties: 1
                 properties:
@@ -526,7 +528,7 @@ spec:
                         in Proxmox.
                       properties:
                         machine:
-                          description: machine is the reference to the ProxmoxMachine
+                          description: machine is the reference to the ProxmoxLxcMachine
                             that the node is on.
                           properties:
                             name:
@@ -562,7 +564,7 @@ spec:
                         in Proxmox.
                       properties:
                         machine:
-                          description: machine is the reference to the ProxmoxMachine
+                          description: machine is the reference to the ProxmoxLxcMachine
                             that the node is on.
                           properties:
                             name:

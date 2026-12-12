@@ -38,13 +38,13 @@ func TestNewMachineScope_MissingParams(t *testing.T) {
 		name   string
 		params MachineScopeParams
 	}{
-		{"missing client", MachineScopeParams{Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
-		{"missing machine", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
-		{"missing cluster", MachineScopeParams{Client: client, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing client", MachineScopeParams{Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxLxcMachine: &infrav1.ProxmoxLxcMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing machine", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, InfraCluster: &ClusterScope{}, ProxmoxLxcMachine: &infrav1.ProxmoxLxcMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing cluster", MachineScopeParams{Client: client, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxLxcMachine: &infrav1.ProxmoxLxcMachine{}, IPAMHelper: &ipam.Helper{}}},
 		{"missing proxmox machine", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, IPAMHelper: &ipam.Helper{}}},
-		{"missing proxmox cluster", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
-		{"missing ipam helper", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}}},
-		{"missing scheme", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxMachine: &infrav1.ProxmoxMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing proxmox cluster", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, ProxmoxLxcMachine: &infrav1.ProxmoxLxcMachine{}, IPAMHelper: &ipam.Helper{}}},
+		{"missing ipam helper", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxLxcMachine: &infrav1.ProxmoxLxcMachine{}}},
+		{"missing scheme", MachineScopeParams{Client: client, Cluster: &clusterv1.Cluster{}, Machine: &clusterv1.Machine{}, InfraCluster: &ClusterScope{}, ProxmoxLxcMachine: &infrav1.ProxmoxLxcMachine{}, IPAMHelper: &ipam.Helper{}}},
 	}
 
 	for _, test := range tests {
@@ -68,11 +68,11 @@ func TestMachineScope_Role(t *testing.T) {
 }
 
 func TestMachineScope_GetProviderID(t *testing.T) {
-	p := infrav1.ProxmoxMachine{
-		Spec: infrav1.ProxmoxMachineSpec{},
+	p := infrav1.ProxmoxLxcMachine{
+		Spec: infrav1.ProxmoxLxcMachineSpec{},
 	}
 	scope := MachineScope{
-		ProxmoxMachine: &p,
+		ProxmoxLxcMachine: &p,
 	}
 
 	require.Empty(t, scope.GetProviderID())
@@ -82,25 +82,25 @@ func TestMachineScope_GetProviderID(t *testing.T) {
 }
 
 func TestMachineScope_SetReady(t *testing.T) {
-	p := infrav1.ProxmoxMachine{
-		Spec: infrav1.ProxmoxMachineSpec{},
+	p := infrav1.ProxmoxLxcMachine{
+		Spec: infrav1.ProxmoxLxcMachineSpec{},
 	}
 	scope := MachineScope{
-		ProxmoxMachine: &p,
+		ProxmoxLxcMachine: &p,
 	}
 
 	scope.SetReady()
-	require.True(t, *scope.ProxmoxMachine.Status.Initialization.Provisioned)
+	require.True(t, *scope.ProxmoxLxcMachine.Status.Initialization.Provisioned)
 
 	scope.SetNotReady()
-	require.False(t, *scope.ProxmoxMachine.Status.Initialization.Provisioned)
+	require.False(t, *scope.ProxmoxLxcMachine.Status.Initialization.Provisioned)
 }
 
 func TestMachineScope_GetBootstrapSecret(t *testing.T) {
 	client := fake.NewClientBuilder().Build()
-	p := infrav1.ProxmoxMachine{
+	p := infrav1.ProxmoxLxcMachine{
 		ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "test"},
-		Spec:       infrav1.ProxmoxMachineSpec{},
+		Spec:       infrav1.ProxmoxLxcMachineSpec{},
 	}
 	m := clusterv1.Machine{
 		ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "test"},
@@ -112,9 +112,9 @@ func TestMachineScope_GetBootstrapSecret(t *testing.T) {
 		Status: clusterv1.MachineStatus{},
 	}
 	scope := MachineScope{
-		ProxmoxMachine: &p,
-		apiReader:      client,
-		Machine:        &m,
+		ProxmoxLxcMachine: &p,
+		apiReader:         client,
+		Machine:           &m,
 	}
 
 	secret := corev1.Secret{

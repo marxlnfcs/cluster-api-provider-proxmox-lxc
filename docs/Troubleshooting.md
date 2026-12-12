@@ -3,7 +3,7 @@
 Check the infrastructure machine and controller first.
 
 ```bash
-kubectl describe proxmoxmachine -n default MACHINE_NAME
+kubectl describe proxmoxlxcmachine -n default MACHINE_NAME
 kubectl -n caplxc-system logs deployment/caplxc-controller-manager
 ```
 

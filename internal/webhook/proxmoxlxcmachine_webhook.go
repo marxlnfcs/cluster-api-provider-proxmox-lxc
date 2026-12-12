@@ -31,21 +31,21 @@ import (
 	"github.com/ethalium/cluster-api-provider-proxmox-lxc/internal/service/lxcservice"
 )
 
-// ProxmoxMachine validates the LXC machine configuration.
-type ProxmoxMachine struct{}
+// ProxmoxLxcMachine validates the LXC machine configuration.
+type ProxmoxLxcMachine struct{}
 
 // SetupWebhookWithManager registers the machine webhooks.
-func (p *ProxmoxMachine) SetupWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&infrav1.ProxmoxMachine{}).WithDefaulter(p).WithValidator(p).Complete()
+func (p *ProxmoxLxcMachine) SetupWebhookWithManager(mgr ctrl.Manager) error {
+	return ctrl.NewWebhookManagedBy(mgr).For(&infrav1.ProxmoxLxcMachine{}).WithDefaulter(p).WithValidator(p).Complete()
 }
 
-//+kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachine,mutating=false,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachines,versions=v1alpha1,name=validation.proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
-//+kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachine,mutating=true,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachines,versions=v1alpha1,name=default.proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
+//+kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachine,mutating=false,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachines,versions=v1alpha1,name=validation.proxmoxlxcmachine.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
+//+kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachine,mutating=true,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachines,versions=v1alpha1,name=default.proxmoxlxcmachine.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
 
-func (*ProxmoxMachine) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	machine, ok := obj.(*infrav1.ProxmoxMachine)
+func (*ProxmoxLxcMachine) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
+	machine, ok := obj.(*infrav1.ProxmoxLxcMachine)
 	if !ok {
-		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxMachine but got %T", obj))
+		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxLxcMachine but got %T", obj))
 	}
 	if err := lxcservice.ValidateSpec(&machine.Spec); err != nil {
 		return nil, apierrors.NewBadRequest(err.Error())
@@ -53,11 +53,11 @@ func (*ProxmoxMachine) ValidateCreate(_ context.Context, obj runtime.Object) (ad
 	return nil, nil
 }
 
-func (*ProxmoxMachine) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	oldMachine, okOld := oldObj.(*infrav1.ProxmoxMachine)
-	newMachine, okNew := newObj.(*infrav1.ProxmoxMachine)
+func (*ProxmoxLxcMachine) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
+	oldMachine, okOld := oldObj.(*infrav1.ProxmoxLxcMachine)
+	newMachine, okNew := newObj.(*infrav1.ProxmoxLxcMachine)
 	if !okOld || !okNew {
-		return nil, apierrors.NewBadRequest("expected two ProxmoxMachine objects")
+		return nil, apierrors.NewBadRequest("expected two ProxmoxLxcMachine objects")
 	}
 	if oldMachine.Spec.LXC == nil && newMachine.Spec.LXC == nil {
 		// Existing objects can still be updated or removed safely.
@@ -72,10 +72,10 @@ func (*ProxmoxMachine) ValidateUpdate(_ context.Context, oldObj, newObj runtime.
 	return nil, nil
 }
 
-func (*ProxmoxMachine) ValidateDelete(context.Context, runtime.Object) (admission.Warnings, error) {
+func (*ProxmoxLxcMachine) ValidateDelete(context.Context, runtime.Object) (admission.Warnings, error) {
 	return nil, nil
 }
 
-func (*ProxmoxMachine) Default(context.Context, runtime.Object) error {
+func (*ProxmoxLxcMachine) Default(context.Context, runtime.Object) error {
 	return nil
 }

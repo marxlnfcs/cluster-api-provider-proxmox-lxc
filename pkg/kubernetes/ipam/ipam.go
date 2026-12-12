@@ -51,11 +51,11 @@ import (
 // Helper provides handling of ipam objects such as, InClusterPool, IPAddressClaim.
 type Helper struct {
 	ctrlClient client.Client
-	cluster    *infrav1.ProxmoxCluster
+	cluster    *infrav1.ProxmoxLxcCluster
 }
 
 // NewHelper creates new Helper.
-func NewHelper(c client.Client, infraCluster *infrav1.ProxmoxCluster) *Helper {
+func NewHelper(c client.Client, infraCluster *infrav1.ProxmoxLxcCluster) *Helper {
 	h := new(Helper)
 	h.ctrlClient = c
 	h.cluster = infraCluster
@@ -64,7 +64,7 @@ func NewHelper(c client.Client, infraCluster *infrav1.ProxmoxCluster) *Helper {
 }
 
 // InClusterPoolFormat returns the name of the `InClusterIPPool` for a given cluster and deployment zone.
-func InClusterPoolFormat(cluster *infrav1.ProxmoxCluster, zone infrav1.Zone, format string) string {
+func InClusterPoolFormat(cluster *infrav1.ProxmoxLxcCluster, zone infrav1.Zone, format string) string {
 	if zone != nil {
 		return fmt.Sprintf("%s-%s-%s-icip", cluster.GetName(), *zone, format)
 	}
@@ -151,9 +151,9 @@ func (h *Helper) poolFromObjectRef(ctx context.Context, o any, namespace *string
 	return ret, nil
 }
 
-// GetInClusterPools returns the IPPools belonging to the ProxmoxCluster relative to its Zone.
+// GetInClusterPools returns the IPPools belonging to the ProxmoxLxcCluster relative to its Zone.
 // TODO: streamline codeflow (unify GetIPPools).
-func (h *Helper) GetInClusterPools(ctx context.Context, moxm *infrav1.ProxmoxMachine) (
+func (h *Helper) GetInClusterPools(ctx context.Context, moxm *infrav1.ProxmoxLxcMachine) (
 	struct {
 		Zone infrav1.Zone
 		IPv4 *struct {
@@ -455,7 +455,7 @@ const (
 type IPAddressClaimConflictReason string
 
 const (
-	// ConflictOwnerMismatch means the expected IPAddressClaim is not owned by the ProxmoxMachine.
+	// ConflictOwnerMismatch means the expected IPAddressClaim is not owned by the ProxmoxLxcMachine.
 	ConflictOwnerMismatch IPAddressClaimConflictReason = "OwnerMismatch"
 	// ConflictPoolMismatch means the expected IPAddressClaim references a different pool.
 	ConflictPoolMismatch IPAddressClaimConflictReason = "PoolMismatch"
@@ -491,9 +491,9 @@ func ipClaimName(owner client.Object, ipClaimRef IPClaimDef) (string, error) {
 }
 
 // ResolveIPAddressClaim resolves the deterministic IPAddressClaim for a
-// ProxmoxMachine and only returns an allocated IPAddress when claim ownership
+// ProxmoxLxcMachine and only returns an allocated IPAddress when claim ownership
 // and pool references are valid.
-func (h *Helper) ResolveIPAddressClaim(ctx context.Context, moxm *infrav1.ProxmoxMachine, ipClaimRef IPClaimDef) (IPAddressClaimResolution, error) {
+func (h *Helper) ResolveIPAddressClaim(ctx context.Context, moxm *infrav1.ProxmoxLxcMachine, ipClaimRef IPClaimDef) (IPAddressClaimResolution, error) {
 	claimName, err := ipClaimName(moxm, ipClaimRef)
 	if err != nil {
 		return IPAddressClaimResolution{}, err
@@ -606,7 +606,7 @@ func (h *Helper) CreateIPAddressClaim(ctx context.Context, owner client.Object, 
 		return err
 	}
 	if ownerCluster == nil { // This can only happen in badly designed tests
-		return errors.New("ProxmoxCluster with OwnerReference but Cluster does not exist")
+		return errors.New("ProxmoxLxcCluster with OwnerReference but Cluster does not exist")
 	}
 	labels := map[string]string{
 		clusterv1.ClusterNameLabel: ownerCluster.GetName(),
@@ -719,11 +719,11 @@ func normalizedAPIGroup(apiGroupOrVersion string) string {
 	return apiGroupOrVersion
 }
 
-func hasDirectOwnerReference(ownerReferences []metav1.OwnerReference, moxm *infrav1.ProxmoxMachine) bool {
+func hasDirectOwnerReference(ownerReferences []metav1.OwnerReference, moxm *infrav1.ProxmoxLxcMachine) bool {
 	for _, ownerReference := range ownerReferences {
 		if ownerReference.UID == moxm.UID &&
 			ownerReference.Name == moxm.Name &&
-			ownerReference.Kind == infrav1.ProxmoxMachineKind &&
+			ownerReference.Kind == infrav1.ProxmoxLxcMachineKind &&
 			normalizedAPIGroup(ownerReference.APIVersion) == infrav1.GroupVersion.Group {
 			return true
 		}

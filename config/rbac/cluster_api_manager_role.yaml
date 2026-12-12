@@ -6,16 +6,16 @@ metadata:
   labels:
     cluster.x-k8s.io/aggregate-to-manager: "true"
 rules:
-  - apiGroups: [infrastructure.caplxc.cluster.x-k8s.io]
+  - apiGroups: [infrastructure.cluster.x-k8s.io]
     resources:
-      - proxmoxclusters
-      - proxmoxclusters/finalizers
-      - proxmoxclusters/status
-      - proxmoxclustertemplates
-      - proxmoxclustertemplates/finalizers
-      - proxmoxmachines
-      - proxmoxmachines/finalizers
-      - proxmoxmachines/status
-      - proxmoxmachinetemplates
-      - proxmoxmachinetemplates/finalizers
+      - proxmoxlxcclusters
+      - proxmoxlxcclusters/finalizers
+      - proxmoxlxcclusters/status
+      - proxmoxlxcclustertemplates
+      - proxmoxlxcclustertemplates/finalizers
+      - proxmoxlxcmachines
+      - proxmoxlxcmachines/finalizers
+      - proxmoxlxcmachines/status
+      - proxmoxlxcmachinetemplates
+      - proxmoxlxcmachinetemplates/finalizers
     verbs: [get, list, watch, create, update, patch, delete]

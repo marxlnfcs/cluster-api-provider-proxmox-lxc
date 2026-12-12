@@ -41,10 +41,10 @@ func (b *testBootstrap) Status(_ context.Context, _ *corev1.Secret, _ string, _ 
 	return b.result, nil
 }
 
-func lxcMachine() *infrav1.ProxmoxMachine {
-	p := &infrav1.ProxmoxMachine{
+func lxcMachine() *infrav1.ProxmoxLxcMachine {
+	p := &infrav1.ProxmoxLxcMachine{
 		ObjectMeta: metav1.ObjectMeta{Name: "guest-1", Namespace: "default", UID: instanceID},
-		Spec: infrav1.ProxmoxMachineSpec{
+		Spec: infrav1.ProxmoxLxcMachineSpec{
 			LXC: &infrav1.LXCSpec{BootstrapSSHSecretRef: "node-ssh"},
 			Network: &infrav1.NetworkSpec{
 				NetworkDevices: []infrav1.NetworkDevice{{
@@ -61,7 +61,7 @@ func lxcMachine() *infrav1.ProxmoxMachine {
 func TestMachineAddressSettings(t *testing.T) {
 	machine := lxcMachine()
 	machine.Spec.LXC.DHCP6 = true
-	cluster := &infrav1.ProxmoxCluster{Spec: infrav1.ProxmoxClusterSpec{
+	cluster := &infrav1.ProxmoxLxcCluster{Spec: infrav1.ProxmoxLxcClusterSpec{
 		IPv4Config: &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeIPAM},
 		IPv6Config: &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeSLAAC},
 		ZoneConfigs: []infrav1.ZoneConfigSpec{{
@@ -69,7 +69,7 @@ func TestMachineAddressSettings(t *testing.T) {
 			IPv4Config: &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP},
 		}},
 	}}
-	m := &scope.MachineScope{ProxmoxMachine: machine, InfraCluster: &scope.ClusterScope{ProxmoxCluster: cluster}}
+	m := &scope.MachineScope{ProxmoxLxcMachine: machine, InfraCluster: &scope.ClusterScope{ProxmoxLxcCluster: cluster}}
 
 	require.Equal(t, addressSettings{
 		ipv4: infrav1.IPAddressModeIPAM, ipv6: infrav1.IPAddressModeSLAAC, useIPv4Pool: true,
@@ -100,14 +100,14 @@ func TestReconcileLXC(t *testing.T) {
 			Data:       map[string][]byte{"format": []byte("cloud-config"), "value": []byte("#cloud-config\n")},
 		},
 	).Build()
-	cluster := &scope.ClusterScope{ProxmoxClient: api, ProxmoxCluster: &infrav1.ProxmoxCluster{}}
-	cluster.ProxmoxCluster.Spec.IPv4Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
-	cluster.ProxmoxCluster.Spec.IPv6Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
-	cluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host = "192.0.2.9"
+	cluster := &scope.ClusterScope{ProxmoxClient: api, ProxmoxLxcCluster: &infrav1.ProxmoxLxcCluster{}}
+	cluster.ProxmoxLxcCluster.Spec.IPv4Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
+	cluster.ProxmoxLxcCluster.Spec.IPv6Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
+	cluster.ProxmoxLxcCluster.Spec.ControlPlaneEndpoint.Host = "192.0.2.9"
 	m, err := scope.NewMachineScope(scope.MachineScopeParams{
-		Client: reader, APIReader: reader, Cluster: &clusterv1.Cluster{}, ProxmoxMachine: p, InfraCluster: cluster,
+		Client: reader, APIReader: reader, Cluster: &clusterv1.Cluster{}, ProxmoxLxcMachine: p, InfraCluster: cluster,
 		Machine:    &clusterv1.Machine{Spec: clusterv1.MachineSpec{Bootstrap: clusterv1.Bootstrap{DataSecretName: new("bootstrap")}}},
-		IPAMHelper: ipam.NewHelper(reader, cluster.ProxmoxCluster),
+		IPAMHelper: ipam.NewHelper(reader, cluster.ProxmoxLxcCluster),
 	})
 	require.NoError(t, err)
 	bootstrap := &testBootstrap{}
@@ -197,8 +197,8 @@ func TestDeleteOnlyActsOnOwnedLXC(t *testing.T) {
 			p.Status.LXC = &infrav1.LXCStatus{ID: 300}
 			api := proxmoxtest.NewMockClient(t)
 			m := &scope.MachineScope{
-				ProxmoxMachine: p,
-				InfraCluster:   &scope.ClusterScope{ProxmoxClient: api},
+				ProxmoxLxcMachine: p,
+				InfraCluster:      &scope.ClusterScope{ProxmoxClient: api},
 			}
 			if kind == "reserved" {
 				api.EXPECT().FindGuest(ctx, int64(300)).Return(nil, nil).Once()
@@ -223,7 +223,7 @@ func TestDeleteWaitsForStopAndDestroy(t *testing.T) {
 	p := lxcMachine()
 	p.Status.LXC = &infrav1.LXCStatus{ID: 300}
 	api := proxmoxtest.NewMockClient(t)
-	m := &scope.MachineScope{ProxmoxMachine: p, InfraCluster: &scope.ClusterScope{ProxmoxClient: api}}
+	m := &scope.MachineScope{ProxmoxLxcMachine: p, InfraCluster: &scope.ClusterScope{ProxmoxClient: api}}
 	guest := &pve.ClusterResource{Type: "lxc", Node: "pve", VMID: 300}
 	container := &pve.Container{
 		Node: "pve", Status: "running",
@@ -297,8 +297,8 @@ func TestContainerOptionsRemovesInheritedVIPInterface(t *testing.T) {
 	machine.Spec.Network.NetworkDevices[0].DefaultIPv4 = nil
 	machine.Spec.Network.NetworkDevices[0].DefaultIPv6 = nil
 	m := &scope.MachineScope{
-		ProxmoxMachine: machine,
-		InfraCluster:   &scope.ClusterScope{ProxmoxCluster: &infrav1.ProxmoxCluster{}},
+		ProxmoxLxcMachine: machine,
+		InfraCluster:      &scope.ClusterScope{ProxmoxLxcCluster: &infrav1.ProxmoxLxcCluster{}},
 	}
 	container := &pve.Container{
 		ContainerConfig: &pve.ContainerConfig{Nets: map[string]string{

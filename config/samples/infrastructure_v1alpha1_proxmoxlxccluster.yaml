@@ -1,14 +1,14 @@
 ---
-apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
-kind: ProxmoxCluster
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxLxcCluster
 metadata:
   labels:
-    app.kubernetes.io/name: proxmoxcluster
-    app.kubernetes.io/instance: proxmoxcluster-sample
+    app.kubernetes.io/name: proxmoxlxccluster
+    app.kubernetes.io/instance: proxmoxlxccluster-sample
     app.kubernetes.io/part-of: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/managed-by: kustomize
     app.kubernetes.io/created-by: cluster-api-provider-proxmox-lxc
-  name: proxmoxcluster-sample
+  name: proxmoxlxccluster-sample
 spec:
   controlPlaneEndpoint:
     host: 10.10.10.3

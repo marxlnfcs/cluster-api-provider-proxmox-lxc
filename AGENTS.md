@@ -6,7 +6,7 @@ CAPLXC serves and stores infrastructure resources as **v1alpha1** (imported as `
 
 ## Repository Structure
 
-- `api/v1alpha1/` — infrastructure API types (ProxmoxCluster, ProxmoxMachine, ProxmoxMachineTemplate, ProxmoxClusterTemplate)
+- `api/v1alpha1/` — infrastructure API types (ProxmoxLxcCluster, ProxmoxLxcMachine, ProxmoxLxcMachineTemplate, ProxmoxLxcClusterTemplate)
 - `cmd/main.go` — controller manager entry point
 - `internal/controller/` — reconciliation logic
 - `internal/webhook/` — validation and defaulting webhooks
@@ -70,12 +70,12 @@ Each script accepts the version with or without a `v` prefix, prints a line for 
 
 Controllers (`internal/controller/`) reconcile two custom resources:
 
-- **ProxmoxCluster** — manages cluster-level infrastructure (control plane endpoint, allowed nodes)
-- **ProxmoxMachine** — manages individual LXC lifecycle on Proxmox VE
+- **ProxmoxLxcCluster** — manages cluster-level infrastructure (control plane endpoint, allowed nodes)
+- **ProxmoxLxcMachine** — manages individual LXC lifecycle on Proxmox VE
 
 Each controller creates a **Scope** (`pkg/scope/`) bundling the CAPI owner objects, infrastructure CR, Proxmox client, and IPAM helper into a single context object passed through the reconciliation pipeline.
 
-The ProxmoxMachine controller delegates to `internal/service/lxcservice` for full template clones, networking, NoCloud bootstrap, Proxmox tasks, and deletion.
+The ProxmoxLxcMachine controller delegates to `internal/service/lxcservice` for full template clones, networking, NoCloud bootstrap, Proxmox tasks, and deletion.
 
 ### Proxmox Client Abstraction
 

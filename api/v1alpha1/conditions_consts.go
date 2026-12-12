@@ -16,106 +16,106 @@ limitations under the License.
 
 package v1alpha1
 
-// Conditions and Reasons for ProxmoxCluster.
+// Conditions and Reasons for ProxmoxLxcCluster.
 //
 // The Ready condition is a summary condition that is set by the controller using
 // conditions.SetSummaryCondition and aggregates the following conditions:
 // - ProxmoxAvailable
 // - Paused (managed by CAPI).
 const (
-	// ProxmoxClusterProxmoxAvailableCondition documents the availability of the
-	// underlying Proxmox infrastructure used by the ProxmoxCluster.
-	ProxmoxClusterProxmoxAvailableCondition = "ProxmoxAvailable"
+	// ProxmoxLxcClusterProxmoxAvailableCondition documents the availability of the
+	// underlying Proxmox infrastructure used by the ProxmoxLxcCluster.
+	ProxmoxLxcClusterProxmoxAvailableCondition = "ProxmoxAvailable"
 
-	// ProxmoxClusterProxmoxAvailableProxmoxUnreachableReason documents a controller
+	// ProxmoxLxcClusterProxmoxAvailableProxmoxUnreachableReason documents a controller
 	// detecting issues with Proxmox reachability.
-	ProxmoxClusterProxmoxAvailableProxmoxUnreachableReason = "ProxmoxUnreachable"
+	ProxmoxLxcClusterProxmoxAvailableProxmoxUnreachableReason = "ProxmoxUnreachable"
 
-	// ProxmoxClusterProxmoxAvailableCredentialsNotFoundReason documents a controller
+	// ProxmoxLxcClusterProxmoxAvailableCredentialsNotFoundReason documents a controller
 	// detecting that credentials are unavailable because spec.credentialsRef is
 	// not set or the referenced credentials secret was not found.
-	ProxmoxClusterProxmoxAvailableCredentialsNotFoundReason = "CredentialsNotFound"
+	ProxmoxLxcClusterProxmoxAvailableCredentialsNotFoundReason = "CredentialsNotFound"
 
-	// ProxmoxClusterProxmoxAvailableMissingControlPlaneEndpointReason documents a
+	// ProxmoxLxcClusterProxmoxAvailableMissingControlPlaneEndpointReason documents a
 	// missing Control Plane endpoint when the cluster uses an externally managed
 	// control plane.
-	ProxmoxClusterProxmoxAvailableMissingControlPlaneEndpointReason = "MissingControlPlaneEndpoint"
+	ProxmoxLxcClusterProxmoxAvailableMissingControlPlaneEndpointReason = "MissingControlPlaneEndpoint"
 
-	// ProxmoxClusterProxmoxAvailableDeletingReason documents a ProxmoxCluster being deleted.
-	ProxmoxClusterProxmoxAvailableDeletingReason = "Deleting"
+	// ProxmoxLxcClusterProxmoxAvailableDeletingReason documents a ProxmoxLxcCluster being deleted.
+	ProxmoxLxcClusterProxmoxAvailableDeletingReason = "Deleting"
 )
 
-// Conditions and Reasons for ProxmoxMachine.
+// Conditions and Reasons for ProxmoxLxcMachine.
 //
 // The Ready condition is a summary condition that is set by the controller using
 // conditions.SetSummaryCondition and aggregates the following conditions:
 // - VirtualMachineProvisioned
 // - Paused (managed by CAPI).
 const (
-	// ProxmoxMachineVirtualMachineProvisionedCondition documents the status of the
-	// provisioning of a ProxmoxMachine and its underlying virtual machine.
-	ProxmoxMachineVirtualMachineProvisionedCondition = "VirtualMachineProvisioned"
+	// ProxmoxLxcMachineVirtualMachineProvisionedCondition documents the status of the
+	// provisioning of a ProxmoxLxcMachine and its underlying virtual machine.
+	ProxmoxLxcMachineVirtualMachineProvisionedCondition = "VirtualMachineProvisioned"
 
-	// ProxmoxMachineVirtualMachineProvisionedCloningReason documents a ProxmoxMachine
+	// ProxmoxLxcMachineVirtualMachineProvisionedCloningReason documents a ProxmoxLxcMachine
 	// currently executing the clone operation.
-	ProxmoxMachineVirtualMachineProvisionedCloningReason = "Cloning"
+	ProxmoxLxcMachineVirtualMachineProvisionedCloningReason = "Cloning"
 
-	// ProxmoxMachineVirtualMachineProvisionedCloningFailedReason documents a ProxmoxMachine
+	// ProxmoxLxcMachineVirtualMachineProvisionedCloningFailedReason documents a ProxmoxLxcMachine
 	// controller detecting an error while cloning; these errors are usually transient
 	// and the controller automatically retries.
-	ProxmoxMachineVirtualMachineProvisionedCloningFailedReason = "CloningFailed"
+	ProxmoxLxcMachineVirtualMachineProvisionedCloningFailedReason = "CloningFailed"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForDiskReconciliationReason documents
-	// a ProxmoxMachine waiting for the disks to be resized.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForDiskReconciliationReason = "WaitingForDiskReconciliation"
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForDiskReconciliationReason documents
+	// a ProxmoxLxcMachine waiting for the disks to be resized.
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForDiskReconciliationReason = "WaitingForDiskReconciliation"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForStaticIPAllocationReason documents
-	// a ProxmoxMachine waiting for the allocation of a static IP address.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForStaticIPAllocationReason = "WaitingForStaticIPAllocation"
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForStaticIPAllocationReason documents
+	// a ProxmoxLxcMachine waiting for the allocation of a static IP address.
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForStaticIPAllocationReason = "WaitingForStaticIPAllocation"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForBootstrapDataReconciliationReason
-	// documents a ProxmoxMachine waiting for the reconciliation of bootstrap data
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForBootstrapDataReconciliationReason
+	// documents a ProxmoxLxcMachine waiting for the reconciliation of bootstrap data
 	// for cloud-init/ignition.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForBootstrapDataReconciliationReason = "WaitingForBootstrapDataReconciliation"
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForBootstrapDataReconciliationReason = "WaitingForBootstrapDataReconciliation"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForVMPowerUpReason documents a
-	// ProxmoxMachine waiting for Proxmox to power it on.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForVMPowerUpReason = "WaitingForVMPowerUp"
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForVMPowerUpReason documents a
+	// ProxmoxLxcMachine waiting for Proxmox to power it on.
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForVMPowerUpReason = "WaitingForVMPowerUp"
 
-	// ProxmoxMachineVirtualMachineProvisionedPoweringOnFailedReason documents a
-	// ProxmoxMachine controller detecting an error while powering on; these errors
+	// ProxmoxLxcMachineVirtualMachineProvisionedPoweringOnFailedReason documents a
+	// ProxmoxLxcMachine controller detecting an error while powering on; these errors
 	// are usually transient and the controller automatically retries.
-	ProxmoxMachineVirtualMachineProvisionedPoweringOnFailedReason = "PoweringOnFailed"
+	ProxmoxLxcMachineVirtualMachineProvisionedPoweringOnFailedReason = "PoweringOnFailed"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForCloudInitReason documents a
-	// ProxmoxMachine waiting for cloud-init to complete.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForCloudInitReason = "WaitingForCloudInit"
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForCloudInitReason documents a
+	// ProxmoxLxcMachine waiting for cloud-init to complete.
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForCloudInitReason = "WaitingForCloudInit"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForBootstrapReadyReason documents
-	// a ProxmoxMachine waiting for the bootstrap process to complete.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForBootstrapReadyReason = "WaitingForBootstrapReady"
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForBootstrapReadyReason documents
+	// a ProxmoxLxcMachine waiting for the bootstrap process to complete.
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForBootstrapReadyReason = "WaitingForBootstrapReady"
 
-	// ProxmoxMachineVirtualMachineProvisionedWaitingForClusterAPIMachineAddressesReason
-	// documents a ProxmoxMachine assigning host addresses for Cluster API.
-	ProxmoxMachineVirtualMachineProvisionedWaitingForClusterAPIMachineAddressesReason = "WaitingForClusterAPIMachineAddresses"
+	// ProxmoxLxcMachineVirtualMachineProvisionedWaitingForClusterAPIMachineAddressesReason
+	// documents a ProxmoxLxcMachine assigning host addresses for Cluster API.
+	ProxmoxLxcMachineVirtualMachineProvisionedWaitingForClusterAPIMachineAddressesReason = "WaitingForClusterAPIMachineAddresses"
 
-	// ProxmoxMachineVirtualMachineProvisionedVMProvisionFailedReason documents a failure
+	// ProxmoxLxcMachineVirtualMachineProvisionedVMProvisionFailedReason documents a failure
 	// during virtual machine provisioning.
-	ProxmoxMachineVirtualMachineProvisionedVMProvisionFailedReason = "VMProvisionFailed"
+	ProxmoxLxcMachineVirtualMachineProvisionedVMProvisionFailedReason = "VMProvisionFailed"
 
-	// ProxmoxMachineVirtualMachineProvisionedTaskFailedReason documents a Proxmox task
+	// ProxmoxLxcMachineVirtualMachineProvisionedTaskFailedReason documents a Proxmox task
 	// failure; the controller will automatically retry, but user intervention might
 	// be required.
-	ProxmoxMachineVirtualMachineProvisionedTaskFailedReason = "TaskFailed"
+	ProxmoxLxcMachineVirtualMachineProvisionedTaskFailedReason = "TaskFailed"
 
-	// ProxmoxMachineVirtualMachineProvisionedDeletingReason documents a ProxmoxMachine
+	// ProxmoxLxcMachineVirtualMachineProvisionedDeletingReason documents a ProxmoxLxcMachine
 	// being deleted.
-	ProxmoxMachineVirtualMachineProvisionedDeletingReason = "Deleting"
+	ProxmoxLxcMachineVirtualMachineProvisionedDeletingReason = "Deleting"
 
-	// ProxmoxMachineVirtualMachineProvisionedDeletionFailedReason documents a failure
+	// ProxmoxLxcMachineVirtualMachineProvisionedDeletionFailedReason documents a failure
 	// during virtual machine deletion.
-	ProxmoxMachineVirtualMachineProvisionedDeletionFailedReason = "DeletionFailed"
+	ProxmoxLxcMachineVirtualMachineProvisionedDeletionFailedReason = "DeletionFailed"
 )
 
-// ProxmoxMachineContainerProvisionedCondition reports LXC infrastructure readiness.
-const ProxmoxMachineContainerProvisionedCondition = "ContainerProvisioned"
+// ProxmoxLxcMachineContainerProvisionedCondition reports LXC infrastructure readiness.
+const ProxmoxLxcMachineContainerProvisionedCondition = "ContainerProvisioned"

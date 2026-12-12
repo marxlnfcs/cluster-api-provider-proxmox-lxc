@@ -188,22 +188,22 @@ func main() {
 }
 
 func setupReconcilers(ctx context.Context, mgr ctrl.Manager, proxmoxClient capmox.Client) error {
-	if err := (&controller.ProxmoxClusterReconciler{
+	if err := (&controller.ProxmoxLxcClusterReconciler{
 		Client:        mgr.GetClient(),
 		Scheme:        mgr.GetScheme(),
-		Recorder:      mgr.GetEventRecorderFor("proxmoxcluster-controller"),
+		Recorder:      mgr.GetEventRecorderFor("proxmoxlxccluster-controller"),
 		ProxmoxClient: proxmoxClient,
 	}).SetupWithManager(ctx, mgr); err != nil {
-		return fmt.Errorf("setting up ProxmoxCluster controller: %w", err)
+		return fmt.Errorf("setting up ProxmoxLxcCluster controller: %w", err)
 	}
-	if err := (&controller.ProxmoxMachineReconciler{
+	if err := (&controller.ProxmoxLxcMachineReconciler{
 		Client:        mgr.GetClient(),
 		APIReader:     mgr.GetAPIReader(),
 		Scheme:        mgr.GetScheme(),
-		Recorder:      mgr.GetEventRecorderFor("proxmoxmachine-controller"),
+		Recorder:      mgr.GetEventRecorderFor("proxmoxlxcmachine-controller"),
 		ProxmoxClient: proxmoxClient,
 	}).SetupWithManager(mgr); err != nil {
-		return fmt.Errorf("setting up ProxmoxMachine controller: %w", err)
+		return fmt.Errorf("setting up ProxmoxLxcMachine controller: %w", err)
 	}
 
 	return nil
@@ -237,17 +237,17 @@ func setupProxmoxClient(ctx context.Context, logger logr.Logger) (capmox.Client,
 }
 
 func setupWebhooks(mgr ctrl.Manager) error {
-	if err := (&webhook.ProxmoxCluster{}).SetupWebhookWithManager(mgr); err != nil {
-		return fmt.Errorf("setting up ProxmoxCluster webhook: %w", err)
+	if err := (&webhook.ProxmoxLxcCluster{}).SetupWebhookWithManager(mgr); err != nil {
+		return fmt.Errorf("setting up ProxmoxLxcCluster webhook: %w", err)
 	}
-	if err := (&webhook.ProxmoxMachine{}).SetupWebhookWithManager(mgr); err != nil {
-		return fmt.Errorf("setting up ProxmoxMachine webhook: %w", err)
+	if err := (&webhook.ProxmoxLxcMachine{}).SetupWebhookWithManager(mgr); err != nil {
+		return fmt.Errorf("setting up ProxmoxLxcMachine webhook: %w", err)
 	}
-	if err := (&webhook.ProxmoxMachineTemplate{}).SetupWebhookWithManager(mgr); err != nil {
-		return fmt.Errorf("setting up ProxmoxMachineTemplate webhook: %w", err)
+	if err := (&webhook.ProxmoxLxcMachineTemplate{}).SetupWebhookWithManager(mgr); err != nil {
+		return fmt.Errorf("setting up ProxmoxLxcMachineTemplate webhook: %w", err)
 	}
-	if err := (&webhook.ProxmoxClusterTemplate{}).SetupWebhookWithManager(mgr); err != nil {
-		return fmt.Errorf("setting up ProxmoxClusterTemplate webhook: %w", err)
+	if err := (&webhook.ProxmoxLxcClusterTemplate{}).SetupWebhookWithManager(mgr); err != nil {
+		return fmt.Errorf("setting up ProxmoxLxcClusterTemplate webhook: %w", err)
 	}
 	return nil
 }

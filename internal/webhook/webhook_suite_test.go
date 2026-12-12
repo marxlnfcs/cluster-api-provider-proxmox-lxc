@@ -63,13 +63,13 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 	Expect(k8sClient).NotTo(BeNil())
 
-	err = (&ProxmoxCluster{}).SetupWebhookWithManager(testEnv.Manager)
+	err = (&ProxmoxLxcCluster{}).SetupWebhookWithManager(testEnv.Manager)
 	Expect(err).NotTo(HaveOccurred())
 
-	err = (&ProxmoxClusterTemplate{}).SetupWebhookWithManager(testEnv.Manager)
+	err = (&ProxmoxLxcClusterTemplate{}).SetupWebhookWithManager(testEnv.Manager)
 	Expect(err).NotTo(HaveOccurred())
 
-	err = (&ProxmoxMachine{}).SetupWebhookWithManager(testEnv.Manager)
+	err = (&ProxmoxLxcMachine{}).SetupWebhookWithManager(testEnv.Manager)
 	Expect(err).NotTo(HaveOccurred())
 
 	//+kubebuilder:scaffold:webhook

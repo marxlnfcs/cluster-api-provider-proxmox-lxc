@@ -1,27 +1,31 @@
-# permissions for end users to view proxmoxclusters.
+# permissions for end users to edit proxmoxlxcclusters.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   labels:
     app.kubernetes.io/name: clusterrole
-    app.kubernetes.io/instance: proxmoxcluster-viewer-role
+    app.kubernetes.io/instance: proxmoxlxccluster-editor-role
     app.kubernetes.io/component: rbac
     app.kubernetes.io/created-by: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/part-of: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/managed-by: kustomize
-  name: proxmoxcluster-viewer-role
+  name: proxmoxlxccluster-editor-role
 rules:
 - apiGroups:
-  - infrastructure.caplxc.cluster.x-k8s.io
+  - infrastructure.cluster.x-k8s.io
   resources:
-  - proxmoxclusters
+  - proxmoxlxcclusters
   verbs:
+  - create
+  - delete
   - get
   - list
+  - patch
+  - update
   - watch
 - apiGroups:
-  - infrastructure.caplxc.cluster.x-k8s.io
+  - infrastructure.cluster.x-k8s.io
   resources:
-  - proxmoxclusters/status
+  - proxmoxlxcclusters/status
   verbs:
   - get

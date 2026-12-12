@@ -13,9 +13,15 @@ REPOSITORY = "https://github.com/marxlnfcs/cluster-api-provider-proxmox-lxc"
 IMAGE = "ghcr.io/marxlnfcs/cluster-api-provider-proxmox-lxc"
 PROVIDER = "proxmox-lxc"
 NAMESPACE = "caplxc-system"
-GROUP = "infrastructure.caplxc.cluster.x-k8s.io"
+GROUP = "infrastructure.cluster.x-k8s.io"
 CONTRACT = "v1beta2"
 API_VERSION = "v1alpha1"
+INFRASTRUCTURE_RESOURCES = {
+    "ProxmoxLxcCluster": "proxmoxlxcclusters",
+    "ProxmoxLxcClusterTemplate": "proxmoxlxcclustertemplates",
+    "ProxmoxLxcMachine": "proxmoxlxcmachines",
+    "ProxmoxLxcMachineTemplate": "proxmoxlxcmachinetemplates",
+}
 
 
 def documents(path):
@@ -100,7 +106,11 @@ def validate_components(release_dir, version, cert_manager_crds, kubernetes_open
         "$ref": "#/components/schemas/io.k8s.apiextensions-apiserver.pkg.apis.apiextensions.v1.CustomResourceDefinition",
         "components": kubernetes_openapi["components"],
     })
-    require(len(crds) == 4, "Expected four CAPLXC CRDs")
+    require(len(crds) == len(INFRASTRUCTURE_RESOURCES), "Expected four CAPLXC CRDs")
+    require(
+        {crd["spec"]["names"]["kind"]: crd["spec"]["names"]["plural"] for crd in crds} == INFRASTRUCTURE_RESOURCES,
+        "Expected the distinct ProxmoxLxc kinds and resource names",
+    )
     for crd in crds:
         crd_validator.validate(crd)
         spec = crd["spec"]
@@ -123,8 +133,13 @@ def validate_components(release_dir, version, cert_manager_crds, kubernetes_open
                 service = webhook["clientConfig"]["service"]
                 require((service["namespace"], service["name"]) in services, f"{kind} references an absent Service")
                 require(
-                    all(rule["apiGroups"] == [GROUP] and rule["apiVersions"] == [API_VERSION] for rule in webhook["rules"]),
-                    f"{kind} must match only {GROUP}/{API_VERSION}",
+                    all(
+                        rule["apiGroups"] == [GROUP]
+                        and rule["apiVersions"] == [API_VERSION]
+                        and set(rule["resources"]) <= set(INFRASTRUCTURE_RESOURCES.values())
+                        for rule in webhook["rules"]
+                    ),
+                    f"{kind} must match only CAPLXC resources in {GROUP}/{API_VERSION}",
                 )
     return crds
 
@@ -139,10 +154,22 @@ def validate_release(version, release_dir, operator_crd, cert_manager_crd_file, 
     cert_manager_crds = [doc for doc in documents(cert_manager_crd_file) if doc["kind"] == "CustomResourceDefinition"]
     kubernetes_openapi = json.loads(Path(kubernetes_schema).read_text(encoding="utf-8"))
     crds = validate_components(release_dir, version, cert_manager_crds, kubernetes_openapi)
-    infrastructure = [obj for obj in documents(cluster_yaml) if obj["apiVersion"].split("/")[0] == GROUP]
-    require({obj["kind"] for obj in infrastructure} == {"ProxmoxCluster", "ProxmoxMachineTemplate"}, "Template must use CAPLXC infrastructure kinds")
+    workload = documents(cluster_yaml)
+    infrastructure = [obj for obj in workload if obj["apiVersion"].split("/")[0] == GROUP]
+    require({obj["kind"] for obj in infrastructure} == {"ProxmoxLxcCluster", "ProxmoxLxcMachineTemplate"}, "Template must use CAPLXC infrastructure kinds")
     for obj in infrastructure:
         validate_object(obj, crds)
+    targets = {(obj["kind"], obj["metadata"]["name"]) for obj in infrastructure}
+    for kind, path in (
+        ("Cluster", ("infrastructureRef",)),
+        ("KubeadmControlPlane", ("machineTemplate", "spec", "infrastructureRef")),
+        ("MachineDeployment", ("template", "spec", "infrastructureRef")),
+    ):
+        obj, = [obj for obj in workload if obj["kind"] == kind]
+        ref = obj["spec"]
+        for field in path:
+            ref = ref[field]
+        require(ref["apiGroup"] == GROUP and (ref["kind"], ref["name"]) in targets, f"Wrong infrastructure reference on {kind}")
     print(f"Validated {version} release manifests, operator example and rendered workload template")
 
 

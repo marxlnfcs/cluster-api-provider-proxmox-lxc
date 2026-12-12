@@ -10,20 +10,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxcluster
+      path: /mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxccluster
   failurePolicy: Fail
   matchPolicy: Equivalent
-  name: default.proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io
+  name: default.proxmoxlxccluster.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxclusters
+    - proxmoxlxcclusters
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -31,20 +31,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxclustertemplate
+      path: /mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcclustertemplate
   failurePolicy: Fail
   matchPolicy: Exact
-  name: default.proxmoxclustertemplate.infrastructure.caplxc.cluster.x-k8s.io
+  name: default.proxmoxlxcclustertemplate.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxclustertemplates
+    - proxmoxlxcclustertemplates
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -52,20 +52,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachine
+      path: /mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachine
   failurePolicy: Fail
   matchPolicy: Equivalent
-  name: default.proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io
+  name: default.proxmoxlxcmachine.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxmachines
+    - proxmoxlxcmachines
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -73,20 +73,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachinetemplate
+      path: /mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachinetemplate
   failurePolicy: Fail
   matchPolicy: Equivalent
-  name: default.proxmoxmachinetemplate.infrastructure.caplxc.cluster.x-k8s.io
+  name: default.proxmoxlxcmachinetemplate.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxmachinetemplates
+    - proxmoxlxcmachinetemplates
   sideEffects: None
 ---
 apiVersion: admissionregistration.k8s.io/v1
@@ -100,20 +100,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxcluster
+      path: /validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxccluster
   failurePolicy: Fail
   matchPolicy: Equivalent
-  name: validation.proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io
+  name: validation.proxmoxlxccluster.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxclusters
+    - proxmoxlxcclusters
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -121,20 +121,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxclustertemplate
+      path: /validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcclustertemplate
   failurePolicy: Fail
   matchPolicy: Exact
-  name: validation.proxmoxclustertemplate.infrastructure.caplxc.cluster.x-k8s.io
+  name: validation.proxmoxlxcclustertemplate.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxclustertemplates
+    - proxmoxlxcclustertemplates
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -142,20 +142,20 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachine
+      path: /validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachine
   failurePolicy: Fail
   matchPolicy: Equivalent
-  name: validation.proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io
+  name: validation.proxmoxlxcmachine.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxmachines
+    - proxmoxlxcmachines
   sideEffects: None
 - admissionReviewVersions:
   - v1
@@ -163,18 +163,18 @@ webhooks:
     service:
       name: webhook-service
       namespace: system
-      path: /validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachinetemplate
+      path: /validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachinetemplate
   failurePolicy: Fail
   matchPolicy: Equivalent
-  name: validation.proxmoxmachinetemplate.infrastructure.caplxc.cluster.x-k8s.io
+  name: validation.proxmoxlxcmachinetemplate.infrastructure.cluster.x-k8s.io
   rules:
   - apiGroups:
-    - infrastructure.caplxc.cluster.x-k8s.io
+    - infrastructure.cluster.x-k8s.io
     apiVersions:
     - v1alpha1
     operations:
     - CREATE
     - UPDATE
     resources:
-    - proxmoxmachinetemplates
+    - proxmoxlxcmachinetemplates
   sideEffects: None

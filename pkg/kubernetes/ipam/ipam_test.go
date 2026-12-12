@@ -43,7 +43,7 @@ type IPAMTestSuite struct {
 	suite.Suite
 	*require.Assertions
 	ctx         context.Context
-	cluster     *infrav1.ProxmoxCluster
+	cluster     *infrav1.ProxmoxLxcCluster
 	capiCluster *clusterv1.Cluster
 	cl          client.Client
 	helper      *Helper
@@ -768,7 +768,7 @@ func (s *IPAMTestSuite) Test_HasDirectOwnerReferenceRequiresExactMachineIdentity
 	machine := s.testMachine()
 	ownerRef := metav1.OwnerReference{
 		APIVersion: infrav1.GroupVersion.String(),
-		Kind:       infrav1.ProxmoxMachineKind,
+		Kind:       infrav1.ProxmoxLxcMachineKind,
 		Name:       machine.Name,
 		UID:        machine.UID,
 	}
@@ -792,7 +792,7 @@ func (s *IPAMTestSuite) Test_HasDirectOwnerReferenceRequiresExactMachineIdentity
 	s.False(hasDirectOwnerReference([]metav1.OwnerReference{kindMismatch}, machine))
 
 	apiGroupMismatch := ownerRef
-	apiGroupMismatch.APIVersion = "other.infrastructure.caplxc.cluster.x-k8s.io/v1alpha1"
+	apiGroupMismatch.APIVersion = "other.infrastructure.cluster.x-k8s.io/v1alpha1"
 	s.False(hasDirectOwnerReference([]metav1.OwnerReference{apiGroupMismatch}, machine))
 }
 
@@ -857,10 +857,10 @@ func (s *IPAMTestSuite) Test_MatchesClaimPoolRefComparesNameGroupAndKind() {
 	}))
 }
 
-func getCluster() *infrav1.ProxmoxCluster {
-	return &infrav1.ProxmoxCluster{
+func getCluster() *infrav1.ProxmoxLxcCluster {
+	return &infrav1.ProxmoxLxcCluster{
 		TypeMeta: metav1.TypeMeta{
-			Kind:       infrav1.ProxmoxClusterKind,
+			Kind:       infrav1.ProxmoxLxcClusterKind,
 			APIVersion: infrav1.GroupVersion.String(),
 		},
 		ObjectMeta: metav1.ObjectMeta{
@@ -872,7 +872,7 @@ func getCluster() *infrav1.ProxmoxCluster {
 				Kind:       clusterv1.ClusterKind,
 			}},
 		},
-		Spec: infrav1.ProxmoxClusterSpec{
+		Spec: infrav1.ProxmoxLxcClusterSpec{
 			IPv4Config: &infrav1.IPConfigSpec{
 				Addresses: []string{"10.10.0.1/24"},
 				Gateway:   "10.0.0.0",
@@ -882,10 +882,10 @@ func getCluster() *infrav1.ProxmoxCluster {
 	}
 }
 
-func (s *IPAMTestSuite) testMachine() *infrav1.ProxmoxMachine {
-	return &infrav1.ProxmoxMachine{
+func (s *IPAMTestSuite) testMachine() *infrav1.ProxmoxLxcMachine {
+	return &infrav1.ProxmoxLxcMachine{
 		TypeMeta: metav1.TypeMeta{
-			Kind:       infrav1.ProxmoxMachineKind,
+			Kind:       infrav1.ProxmoxLxcMachineKind,
 			APIVersion: infrav1.GroupVersion.String(),
 		},
 		ObjectMeta: metav1.ObjectMeta{
@@ -910,7 +910,7 @@ func (s *IPAMTestSuite) testIPClaimDef(device infrav1.NetName, offset, poolName 
 	}
 }
 
-func (s *IPAMTestSuite) testIPAddressClaim(machine *infrav1.ProxmoxMachine, ipClaimDef IPClaimDef, addressName string) *ipamv1.IPAddressClaim {
+func (s *IPAMTestSuite) testIPAddressClaim(machine *infrav1.ProxmoxLxcMachine, ipClaimDef IPClaimDef, addressName string) *ipamv1.IPAddressClaim {
 	claimName, err := ipClaimName(machine, ipClaimDef)
 	s.NoError(err)
 
@@ -921,7 +921,7 @@ func (s *IPAMTestSuite) testIPAddressClaim(machine *infrav1.ProxmoxMachine, ipCl
 			Annotations: ipClaimDef.Annotations,
 			OwnerReferences: []metav1.OwnerReference{{
 				APIVersion: infrav1.GroupVersion.String(),
-				Kind:       infrav1.ProxmoxMachineKind,
+				Kind:       infrav1.ProxmoxLxcMachineKind,
 				Name:       machine.Name,
 				UID:        machine.UID,
 			}},
@@ -1046,12 +1046,12 @@ func (s *IPAMTestSuite) Test_GetInClusterPools_PoolRefKind() {
 		},
 	}
 
-	moxm := &infrav1.ProxmoxMachine{
+	moxm := &infrav1.ProxmoxLxcMachine{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "test-machine",
 			Namespace: "test",
 		},
-		Spec: infrav1.ProxmoxMachineSpec{
+		Spec: infrav1.ProxmoxLxcMachineSpec{
 			Network: &infrav1.NetworkSpec{},
 		},
 	}

@@ -29,20 +29,20 @@ import (
 	infrav1 "github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1"
 )
 
-var _ = Describe("ProxmoxMachineReconciler", func() {
+var _ = Describe("ProxmoxLxcMachineReconciler", func() {
 	BeforeEach(func() {})
 	AfterEach(func() {})
 
-	Context("Reconcile an ProxmoxMachine", func() {
+	Context("Reconcile an ProxmoxLxcMachine", func() {
 		It("should not error with minimal set up", func() {
-			reconciler := &ProxmoxMachineReconciler{
+			reconciler := &ProxmoxLxcMachineReconciler{
 				Client:        k8sClient,
 				Scheme:        runtime.NewScheme(),
 				ProxmoxClient: proxmoxClient,
 			}
 			By("Calling reconcile")
 			ctx := context.Background()
-			instance := &infrav1.ProxmoxMachine{ObjectMeta: metav1.ObjectMeta{Name: "foo", Namespace: "default"}}
+			instance := &infrav1.ProxmoxLxcMachine{ObjectMeta: metav1.ObjectMeta{Name: "foo", Namespace: "default"}}
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
 				NamespacedName: client.ObjectKey{
 					Namespace: instance.Namespace,

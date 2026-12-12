@@ -30,8 +30,8 @@ import (
 )
 
 func TestUpdateNodeLocation(t *testing.T) {
-	cl := ProxmoxCluster{
-		Status: ProxmoxClusterStatus{},
+	cl := ProxmoxLxcCluster{
+		Status: ProxmoxLxcClusterStatus{},
 	}
 
 	res := cl.UpdateNodeLocation("new", "n1", false)
@@ -73,13 +73,13 @@ func TestUpdateNodeLocation(t *testing.T) {
 	require.Len(t, cl.Status.NodeLocations.Workers, 4)
 }
 
-func defaultCluster() *ProxmoxCluster {
-	return &ProxmoxCluster{
+func defaultCluster() *ProxmoxLxcCluster {
+	return &ProxmoxLxcCluster{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "test-cluster",
 			Namespace: metav1.NamespaceDefault,
 		},
-		Spec: ProxmoxClusterSpec{
+		Spec: ProxmoxLxcClusterSpec{
 			IPv4Config: &IPConfigSpec{
 				Addresses: []string{"10.0.0.0/24"},
 				Prefix:    24,
@@ -91,7 +91,7 @@ func defaultCluster() *ProxmoxCluster {
 	}
 }
 
-var _ = Describe("ProxmoxCluster Test", func() {
+var _ = Describe("ProxmoxLxcCluster Test", func() {
 	AfterEach(func() {
 		err := k8sClient.Delete(context.Background(), defaultCluster())
 		Expect(client.IgnoreNotFound(err)).To(Succeed())
@@ -200,8 +200,8 @@ var _ = Describe("ProxmoxCluster Test", func() {
 })
 
 func TestRemoveNodeLocation(t *testing.T) {
-	cl := ProxmoxCluster{
-		Status: ProxmoxClusterStatus{NodeLocations: &NodeLocations{
+	cl := ProxmoxLxcCluster{
+		Status: ProxmoxLxcClusterStatus{NodeLocations: &NodeLocations{
 			Workers: []NodeLocation{
 				{
 					Machine: corev1.LocalObjectReference{Name: "m1"},

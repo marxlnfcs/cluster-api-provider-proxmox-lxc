@@ -28,12 +28,12 @@ import (
 )
 
 const (
-	// ProxmoxMachineKind is the ProxmoxMachine kind.
-	ProxmoxMachineKind = "ProxmoxMachine"
+	// ProxmoxLxcMachineKind is the ProxmoxLxcMachine kind.
+	ProxmoxLxcMachineKind = "ProxmoxLxcMachine"
 
 	// MachineFinalizer allows cleaning up resources associated with a
-	// ProxmoxMachine before removing it from the API Server.
-	MachineFinalizer = "proxmoxmachine.infrastructure.caplxc.cluster.x-k8s.io"
+	// ProxmoxLxcMachine before removing it from the API Server.
+	MachineFinalizer = "proxmoxlxcmachine.infrastructure.cluster.x-k8s.io"
 
 	// DefaultReconcilerRequeue is the default value for the reconcile retry.
 	DefaultReconcilerRequeue = 10 * time.Second
@@ -51,8 +51,8 @@ const (
 	IPv6Format = "v6"
 )
 
-// ProxmoxMachineChecks defines possibibles checks to skip.
-type ProxmoxMachineChecks struct {
+// ProxmoxLxcMachineChecks defines possibibles checks to skip.
+type ProxmoxLxcMachineChecks struct {
 	// skipCloudInitStatus skip checking CloudInit status which can be useful with specific Operating Systems like TalOS
 	// +optional
 	SkipCloudInitStatus *bool `json:"skipCloudInitStatus,omitempty"`
@@ -61,8 +61,8 @@ type ProxmoxMachineChecks struct {
 	SkipQemuGuestAgent *bool `json:"skipQemuGuestAgent,omitempty"`
 }
 
-// ProxmoxMachineSpec defines the desired state of a ProxmoxMachine.
-type ProxmoxMachineSpec struct {
+// ProxmoxLxcMachineSpec defines the desired state of a ProxmoxLxcMachine.
+type ProxmoxLxcMachineSpec struct {
 	VirtualMachineCloneSpec `json:",inline"`
 
 	// lxc configures provisioning of a Proxmox container.
@@ -77,7 +77,7 @@ type ProxmoxMachineSpec struct {
 	// +kubebuilder:validation:Pattern=`^proxmox://[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$`
 	ProviderID string `json:"providerID,omitempty"`
 
-	// virtualMachineID is the Proxmox identifier for the ProxmoxMachine VM.
+	// virtualMachineID is the Proxmox identifier for the ProxmoxLxcMachine VM.
 	// +optional
 	VirtualMachineID *int64 `json:"virtualMachineID,omitempty"`
 
@@ -118,7 +118,7 @@ type ProxmoxMachineSpec struct {
 
 	// checks defines possible checks to skip.
 	// +optional
-	Checks *ProxmoxMachineChecks `json:"checks,omitempty"`
+	Checks *ProxmoxLxcMachineChecks `json:"checks,omitempty"`
 
 	// metadataSettings defines the metadata settings for this machine's VM.
 	// +optional
@@ -130,7 +130,7 @@ type ProxmoxMachineSpec struct {
 	//
 	// This field is optional and should only be set if you want to restrict
 	// the nodes where the VM can be cloned.
-	// If not set, the ProxmoxCluster will be used to determine the nodes.
+	// If not set, the ProxmoxLxcCluster will be used to determine the nodes.
 	// +optional
 	// +listType=set
 	AllowedNodes []string `json:"allowedNodes,omitempty"`
@@ -198,7 +198,7 @@ type TemplateSource struct {
 	// Setting the `Target` field will tell Proxmox to clone the
 	// VM on that target node.
 	//
-	// When Target is not set and the ProxmoxCluster contains
+	// When Target is not set and the ProxmoxLxcCluster contains
 	// a set of `AllowedNodes`, the algorithm will instead evenly
 	// distribute the VMs across the nodes from that list.
 	//
@@ -320,7 +320,7 @@ type InterfaceConfig struct {
 	IPPoolRef []corev1.TypedLocalObjectReference `json:"ipPoolRef,omitempty"`
 
 	// dnsServers contains information about nameservers to be used for this interface.
-	// If this field is not set, it will use the default dns servers from the ProxmoxCluster.
+	// If this field is not set, it will use the default dns servers from the ProxmoxLxcCluster.
 	// +optional
 	// +kubebuilder:validation:MinItems=1
 	// +listType=set
@@ -491,23 +491,23 @@ type NetworkDevice struct {
 // MTU is the network device Maximum Transmission Unit. MTUs below 1280 break IPv6.
 type MTU *int32
 
-// ProxmoxMachineStatus defines the observed state of a ProxmoxMachine.
-type ProxmoxMachineStatus struct {
+// ProxmoxLxcMachineStatus defines the observed state of a ProxmoxLxcMachine.
+type ProxmoxLxcMachineStatus struct {
 	// lxc is the status of the Proxmox container managed by this machine.
 	// +optional
 	LXC *LXCStatus `json:"lxc,omitempty"`
 
-	// conditions defines current service state of the ProxmoxMachine.
+	// conditions defines current service state of the ProxmoxLxcMachine.
 	// +optional
 	// +listType=map
 	// +listMapKey=type
 	// +kubebuilder:validation:MaxItems=32
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 
-	// initialization provides observations of the ProxmoxMachine initialization process.
+	// initialization provides observations of the ProxmoxLxcMachine initialization process.
 	// NOTE: Fields in this struct are part of the Cluster API contract and are used to orchestrate initial Machine provisioning.
 	// +optional
-	Initialization ProxmoxMachineInitializationStatus `json:"initialization,omitempty,omitzero"`
+	Initialization ProxmoxLxcMachineInitializationStatus `json:"initialization,omitempty,omitzero"`
 
 	// addresses contains the Proxmox VM instance associated addresses.
 	// +optional
@@ -539,7 +539,7 @@ type ProxmoxMachineStatus struct {
 	// +optional
 	ProxmoxNode *string `json:"proxmoxNode,omitempty"`
 
-	// taskRef is a managed object reference to a Task related to the ProxmoxMachine.
+	// taskRef is a managed object reference to a Task related to the ProxmoxLxcMachine.
 	// This value is set automatically at runtime and should not be set or
 	// modified by users.
 	// +optional
@@ -550,9 +550,9 @@ type ProxmoxMachineStatus struct {
 	RetryAfter *metav1.Time `json:"retryAfter,omitempty"`
 }
 
-// ProxmoxMachineInitializationStatus provides observations of the ProxmoxMachine initialization process.
+// ProxmoxLxcMachineInitializationStatus provides observations of the ProxmoxLxcMachine initialization process.
 // +kubebuilder:validation:MinProperties=1
-type ProxmoxMachineInitializationStatus struct {
+type ProxmoxLxcMachineInitializationStatus struct {
 	// provisioned is true when the infrastructure provider reports that the Machine's infrastructure is fully provisioned.
 	// NOTE: this field is part of the Cluster API contract, and it is used to orchestrate initial Machine provisioning.
 	// +optional
@@ -609,15 +609,15 @@ type MetadataSettings struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:path=proxmoxmachines,scope=Namespaced,categories=cluster-api;proxmox,shortName=moxm
-// +kubebuilder:printcolumn:name="Cluster",type="string",JSONPath=".metadata.labels.cluster\\.x-k8s\\.io/cluster-name",description="Cluster to which this ProxmoxMachine belongs"
+// +kubebuilder:resource:path=proxmoxlxcmachines,scope=Namespaced,categories=cluster-api;proxmox-lxc,shortName=plxcm
+// +kubebuilder:printcolumn:name="Cluster",type="string",JSONPath=".metadata.labels.cluster\\.x-k8s\\.io/cluster-name",description="Cluster to which this ProxmoxLxcMachine belongs"
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.initialization.provisioned",description="Machine ready status"
 // +kubebuilder:printcolumn:name="Node",type="string",JSONPath=".status.proxmoxNode",description="Proxmox Node that the machine was deployed on"
 // +kubebuilder:printcolumn:name="Provider_ID",type="string",JSONPath=".spec.providerID",description="Provider ID"
-// +kubebuilder:printcolumn:name="Machine",type="string",JSONPath=".metadata.ownerReferences[?(@.kind==\"Machine\")].name",description="Machine object which owns with this ProxmoxMachine"
+// +kubebuilder:printcolumn:name="Machine",type="string",JSONPath=".metadata.ownerReferences[?(@.kind==\"Machine\")].name",description="Machine object which owns with this ProxmoxLxcMachine"
 
-// ProxmoxMachine is the Schema for the proxmoxmachines API.
-type ProxmoxMachine struct {
+// ProxmoxLxcMachine is the Schema for the proxmoxlxcmachines API.
+type ProxmoxLxcMachine struct {
 	metav1.TypeMeta `json:",inline"`
 	// metadata is the standard object metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
@@ -628,31 +628,31 @@ type ProxmoxMachine struct {
 	// +kubebuilder:validation:XValidation:rule="[has(self.sourceNode), has(self.templateSelector)].exists_one(c, c)",message="must define either a SourceNode with a TemplateID or a TemplateSelector"
 	// +kubebuilder:validation:XValidation:rule="[has(self.templateID), has(self.templateSelector)].exists_one(c, c)",message="must define either a SourceNode with a TemplateID or a TemplateSelector"
 	// +required
-	Spec ProxmoxMachineSpec `json:"spec,omitzero"`
+	Spec ProxmoxLxcMachineSpec `json:"spec,omitzero"`
 
 	// status is the status of the Proxmox machine.
 	// +optional
 	//nolint:kubeapilinter
-	Status ProxmoxMachineStatus `json:"status,omitempty,omitzero"`
+	Status ProxmoxLxcMachineStatus `json:"status,omitempty,omitzero"`
 	// Justification: this is the paradigm used by cluster-api.
 }
 
 // +kubebuilder:object:root=true
 
-// ProxmoxMachineList contains a list of ProxmoxMachine.
-type ProxmoxMachineList struct {
+// ProxmoxLxcMachineList contains a list of ProxmoxLxcMachine.
+type ProxmoxLxcMachineList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []ProxmoxMachine `json:"items"`
+	Items           []ProxmoxLxcMachine `json:"items"`
 }
 
 // GetIPAddresses returns the ipaddress status of a machine.
-func (r *ProxmoxMachine) GetIPAddresses() []IPAddressesSpec {
+func (r *ProxmoxLxcMachine) GetIPAddresses() []IPAddressesSpec {
 	return r.Status.IPAddresses
 }
 
 // GetIPAddressesNet returns the ipaddresses status for a network or nil.
-func (r *ProxmoxMachine) GetIPAddressesNet(name NetName) *IPAddressesSpec {
+func (r *ProxmoxLxcMachine) GetIPAddressesNet(name NetName) *IPAddressesSpec {
 	addresses := r.GetIPAddresses()
 	index := slices.IndexFunc(addresses, func(s IPAddressesSpec) bool {
 		return string(name) == s.NetName
@@ -665,7 +665,7 @@ func (r *ProxmoxMachine) GetIPAddressesNet(name NetName) *IPAddressesSpec {
 }
 
 // SetIPAddresses will set the ipAddress state of a machine.
-func (r *ProxmoxMachine) SetIPAddresses(ipSpec IPAddressesSpec) {
+func (r *ProxmoxLxcMachine) SetIPAddresses(ipSpec IPAddressesSpec) {
 	// Allocate a default spec so the first element is never empty.
 	if len(r.Status.IPAddresses) == 0 {
 		r.Status.IPAddresses = append(r.Status.IPAddresses, IPAddressesSpec{
@@ -682,18 +682,18 @@ func (r *ProxmoxMachine) SetIPAddresses(ipSpec IPAddressesSpec) {
 	}
 }
 
-// GetConditions returns the observations of the operational state of the ProxmoxMachine resource.
-func (r *ProxmoxMachine) GetConditions() []metav1.Condition {
+// GetConditions returns the observations of the operational state of the ProxmoxLxcMachine resource.
+func (r *ProxmoxLxcMachine) GetConditions() []metav1.Condition {
 	return r.Status.Conditions
 }
 
-// SetConditions sets the underlying service state of the ProxmoxMachine to the predescribed []metav1.Condition.
-func (r *ProxmoxMachine) SetConditions(conditions []metav1.Condition) {
+// SetConditions sets the underlying service state of the ProxmoxLxcMachine to the predescribed []metav1.Condition.
+func (r *ProxmoxLxcMachine) SetConditions(conditions []metav1.Condition) {
 	r.Status.Conditions = conditions
 }
 
 // GetVirtualMachineID get the Proxmox "vmid".
-func (r *ProxmoxMachine) GetVirtualMachineID() int64 {
+func (r *ProxmoxLxcMachine) GetVirtualMachineID() int64 {
 	if r.Spec.VirtualMachineID != nil {
 		return *r.Spec.VirtualMachineID
 	}
@@ -701,7 +701,7 @@ func (r *ProxmoxMachine) GetVirtualMachineID() int64 {
 }
 
 // GetTemplateID get the Proxmox template "vmid" used to provision this machine.
-func (r *ProxmoxMachine) GetTemplateID() int32 {
+func (r *ProxmoxLxcMachine) GetTemplateID() int32 {
 	if r.Spec.TemplateID != nil {
 		return *r.Spec.TemplateID
 	}
@@ -709,7 +709,7 @@ func (r *ProxmoxMachine) GetTemplateID() int32 {
 }
 
 // GetTemplateSelectorTags get the tags, the desired vm template should have.
-func (r *ProxmoxMachine) GetTemplateSelectorTags() []string {
+func (r *ProxmoxLxcMachine) GetTemplateSelectorTags() []string {
 	if r.Spec.TemplateSelector != nil {
 		return r.Spec.TemplateSelector.MatchTags
 	}
@@ -718,7 +718,7 @@ func (r *ProxmoxMachine) GetTemplateSelectorTags() []string {
 
 // GetTemplateMatchPolicy returns the resolution policy for selecting VM templates.
 // If no TemplateSelector or MatchPolicy is set, TemplateMatchPolicyExact is returned.
-func (r *ProxmoxMachine) GetTemplateMatchPolicy() TemplateMatchPolicy {
+func (r *ProxmoxLxcMachine) GetTemplateMatchPolicy() TemplateMatchPolicy {
 	if r.Spec.TemplateSelector != nil && r.Spec.TemplateSelector.MatchPolicy != "" {
 		return r.Spec.TemplateSelector.MatchPolicy
 	}
@@ -726,7 +726,7 @@ func (r *ProxmoxMachine) GetTemplateMatchPolicy() TemplateMatchPolicy {
 }
 
 // GetSourceNode gets the Proxmox node used to clone this machine from.
-func (r *ProxmoxMachine) GetSourceNode() string {
+func (r *ProxmoxLxcMachine) GetSourceNode() string {
 	return ptr.Deref(r.Spec.SourceNode, "")
 }
 
@@ -736,5 +736,5 @@ func (d *DiskSize) FormatSize() string {
 }
 
 func init() {
-	objectTypes = append(objectTypes, &ProxmoxMachine{}, &ProxmoxMachineList{})
+	objectTypes = append(objectTypes, &ProxmoxLxcMachine{}, &ProxmoxLxcMachineList{})
 }

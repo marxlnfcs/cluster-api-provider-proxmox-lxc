@@ -21,15 +21,15 @@ import (
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 )
 
-// ProxmoxClusterTemplateSpec defines the desired state of ProxmoxClusterTemplate.
-type ProxmoxClusterTemplateSpec struct {
+// ProxmoxLxcClusterTemplateSpec defines the desired state of ProxmoxLxcClusterTemplate.
+type ProxmoxLxcClusterTemplateSpec struct {
 	// template is the Proxmox Cluster template
 	// +required
-	Template ProxmoxClusterTemplateResource `json:"template,omitzero"`
+	Template ProxmoxLxcClusterTemplateResource `json:"template,omitzero"`
 }
 
-// ProxmoxClusterTemplateResource defines the spec and metadata for ProxmoxClusterTemplate supported by capi.
-type ProxmoxClusterTemplateResource struct {
+// ProxmoxLxcClusterTemplateResource defines the spec and metadata for ProxmoxLxcClusterTemplate supported by capi.
+type ProxmoxLxcClusterTemplateResource struct {
 	// metadata is the standard object metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 	// +optional
@@ -37,26 +37,26 @@ type ProxmoxClusterTemplateResource struct {
 
 	// spec is the Proxmox Cluster spec
 	// +required
-	Spec ProxmoxClusterSpec `json:"spec,omitzero"`
+	Spec ProxmoxLxcClusterSpec `json:"spec,omitzero"`
 }
 
-// ProxmoxClusterClassSpec defines deployment templates for ClusterClass.
-type ProxmoxClusterClassSpec struct {
+// ProxmoxLxcClusterClassSpec defines deployment templates for ClusterClass.
+type ProxmoxLxcClusterClassSpec struct {
 	// machineType is the name of the template for ClusterClass.
 	// +required
 	// +kubebuilder:validation:MinLength=1
 	MachineType string `json:"machineType,omitempty"`
 
 	// proxmoxMachineSpec is the to be patched yaml object.
-	ProxmoxMachineSpec `json:",inline"`
+	ProxmoxLxcMachineSpec `json:",inline"`
 }
 
 // +kubebuilder:object:root=true
-// +kubebuilder:resource:path=proxmoxclustertemplates,scope=Namespaced,categories=cluster-api,shortName=pct
+// +kubebuilder:resource:path=proxmoxlxcclustertemplates,scope=Namespaced,categories=cluster-api,shortName=plxcct
 // +kubebuilder:storageversion
 
-// ProxmoxClusterTemplate is the Schema for the proxmoxclustertemplates API.
-type ProxmoxClusterTemplate struct {
+// ProxmoxLxcClusterTemplate is the Schema for the proxmoxlxcclustertemplates API.
+type ProxmoxLxcClusterTemplate struct {
 	metav1.TypeMeta `json:",inline"`
 	// metadata is the standard object metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
@@ -65,19 +65,19 @@ type ProxmoxClusterTemplate struct {
 
 	// spec is the Proxmox Cluster Template spec
 	// +required
-	Spec ProxmoxClusterTemplateSpec `json:"spec,omitzero"`
+	Spec ProxmoxLxcClusterTemplateSpec `json:"spec,omitzero"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 
-// ProxmoxClusterTemplateList contains a list of ProxmoxClusterTemplate.
-type ProxmoxClusterTemplateList struct {
+// ProxmoxLxcClusterTemplateList contains a list of ProxmoxLxcClusterTemplate.
+type ProxmoxLxcClusterTemplateList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []ProxmoxClusterTemplate `json:"items"`
+	Items           []ProxmoxLxcClusterTemplate `json:"items"`
 }
 
 func init() {
-	objectTypes = append(objectTypes, &ProxmoxClusterTemplate{}, &ProxmoxClusterTemplateList{})
+	objectTypes = append(objectTypes, &ProxmoxLxcClusterTemplate{}, &ProxmoxLxcClusterTemplateList{})
 }

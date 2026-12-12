@@ -80,7 +80,7 @@ var _ = BeforeSuite(func() {
 
 	k8sClient = cachingClient
 
-	proxmoxClusterReconciler := ProxmoxClusterReconciler{
+	proxmoxClusterReconciler := ProxmoxLxcClusterReconciler{
 		Client:        k8sClient,
 		Scheme:        testEnv.GetScheme(),
 		Recorder:      &record.FakeRecorder{},
@@ -88,7 +88,7 @@ var _ = BeforeSuite(func() {
 	}
 	Expect(proxmoxClusterReconciler.SetupWithManager(testEnv.GetContext(), testEnv.Manager)).To(Succeed())
 
-	proxmoxMachineReconciler := ProxmoxMachineReconciler{
+	proxmoxMachineReconciler := ProxmoxLxcMachineReconciler{
 		Client:        k8sClient,
 		Scheme:        testEnv.GetScheme(),
 		Recorder:      &record.FakeRecorder{},

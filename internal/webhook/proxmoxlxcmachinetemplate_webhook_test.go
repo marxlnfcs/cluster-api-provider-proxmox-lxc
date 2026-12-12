@@ -29,25 +29,25 @@ import (
 	infrav1 "github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1"
 )
 
-func machineTemplateWithSourceNode(node string, annotations map[string]string) *infrav1.ProxmoxMachineTemplate {
-	tmpl := &infrav1.ProxmoxMachineTemplate{
+func machineTemplateWithSourceNode(node string, annotations map[string]string) *infrav1.ProxmoxLxcMachineTemplate {
+	tmpl := &infrav1.ProxmoxLxcMachineTemplate{
 		ObjectMeta: metav1.ObjectMeta{Name: "test-template", Annotations: annotations},
 	}
 	tmpl.Spec.Template.Spec.SourceNode = new(node)
 	return tmpl
 }
 
-// TestProxmoxMachineTemplateValidateUpdate verifies that ValidateUpdate enforces
+// TestProxmoxLxcMachineTemplateValidateUpdate verifies that ValidateUpdate enforces
 // spec immutability for normal updates but skips the check for Cluster API
 // topology-controller dry-run requests, as required by the CAPI InfraMachine
 // provider contract (see issue #735).
-func TestProxmoxMachineTemplateValidateUpdate(t *testing.T) {
-	webhook := &ProxmoxMachineTemplate{}
+func TestProxmoxLxcMachineTemplateValidateUpdate(t *testing.T) {
+	webhook := &ProxmoxLxcMachineTemplate{}
 	oldTmpl := machineTemplateWithSourceNode("node-a", nil)
 
 	tests := []struct {
 		name        string
-		newTmpl     *infrav1.ProxmoxMachineTemplate
+		newTmpl     *infrav1.ProxmoxLxcMachineTemplate
 		dryRun      bool
 		wantErr     bool
 		errContains string
@@ -103,10 +103,10 @@ func TestProxmoxMachineTemplateValidateUpdate(t *testing.T) {
 	}
 }
 
-// TestProxmoxMachineTemplateValidateUpdateMissingRequest ensures a missing
+// TestProxmoxLxcMachineTemplateValidateUpdateMissingRequest ensures a missing
 // admission.Request in the context yields a BadRequest rather than a panic.
-func TestProxmoxMachineTemplateValidateUpdateMissingRequest(t *testing.T) {
-	webhook := &ProxmoxMachineTemplate{}
+func TestProxmoxLxcMachineTemplateValidateUpdateMissingRequest(t *testing.T) {
+	webhook := &ProxmoxLxcMachineTemplate{}
 	oldTmpl := machineTemplateWithSourceNode("node-a", nil)
 	newTmpl := machineTemplateWithSourceNode("node-b", nil)
 

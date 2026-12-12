@@ -28,17 +28,17 @@ import (
 )
 
 const (
-	// ProxmoxClusterKind is the ProxmoxCluster kind.
-	ProxmoxClusterKind = "ProxmoxCluster"
+	// ProxmoxLxcClusterKind is the ProxmoxLxcCluster kind.
+	ProxmoxLxcClusterKind = "ProxmoxLxcCluster"
 	// ClusterFinalizer allows cleaning up resources associated with a
-	// ProxmoxCluster before removing it from the apiserver.
-	ClusterFinalizer = "proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io"
-	// SecretFinalizer is the finalizer for ProxmoxCluster credentials secrets.
-	SecretFinalizer = "proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io/secret" //nolint:gosec
+	// ProxmoxLxcCluster before removing it from the apiserver.
+	ClusterFinalizer = "proxmoxlxccluster.infrastructure.cluster.x-k8s.io"
+	// SecretFinalizer is the finalizer for ProxmoxLxcCluster credentials secrets.
+	SecretFinalizer = "proxmoxlxccluster.infrastructure.cluster.x-k8s.io/secret" //nolint:gosec
 )
 
-// ProxmoxClusterSpec defines the desired state of a ProxmoxCluster.
-type ProxmoxClusterSpec struct {
+// ProxmoxLxcClusterSpec defines the desired state of a ProxmoxLxcCluster.
+type ProxmoxLxcClusterSpec struct {
 	// controlPlaneEndpoint represents the endpoint used to communicate with the control plane.
 	// +optional
 	ControlPlaneEndpoint APIEndpoint `json:"controlPlaneEndpoint,omitempty,omitzero"`
@@ -86,7 +86,7 @@ type ProxmoxClusterSpec struct {
 
 	// credentialsRef is a reference to a Secret that contains the credentials to use for provisioning this cluster. If not
 	// supplied then the credentials of the controller will be used.
-	// if no namespace is provided, the namespace of the ProxmoxCluster will be used.
+	// if no namespace is provided, the namespace of the ProxmoxLxcCluster will be used.
 	// +optional
 	CredentialsRef *corev1.SecretReference `json:"credentialsRef,omitempty"`
 }
@@ -214,9 +214,9 @@ func (sh *SchedulerHints) GetMemoryAdjustment() int64 {
 	return memoryAdjustment
 }
 
-// ProxmoxClusterStatus defines the observed state of a ProxmoxCluster.
-type ProxmoxClusterStatus struct {
-	// conditions represents the observations of a ProxmoxCluster's current state.
+// ProxmoxLxcClusterStatus defines the observed state of a ProxmoxLxcCluster.
+type ProxmoxLxcClusterStatus struct {
+	// conditions represents the observations of a ProxmoxLxcCluster's current state.
 	// Known condition types are Ready, ProxmoxAvailable and Paused.
 	// +optional
 	// +listType=map
@@ -224,10 +224,10 @@ type ProxmoxClusterStatus struct {
 	// +kubebuilder:validation:MaxItems=32
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 
-	// initialization provides observations of the ProxmoxCluster initialization process.
+	// initialization provides observations of the ProxmoxLxcCluster initialization process.
 	// NOTE: Fields in this struct are part of the Cluster API contract and are used to orchestrate initial Cluster provisioning.
 	// +optional
-	Initialization ProxmoxClusterInitializationStatus `json:"initialization,omitempty,omitzero"`
+	Initialization ProxmoxLxcClusterInitializationStatus `json:"initialization,omitempty,omitzero"`
 
 	// inClusterIPPoolRef is the reference to the created in-cluster IP pool.
 	// +listType=atomic
@@ -250,9 +250,9 @@ type ProxmoxClusterStatus struct {
 	NodeLocations *NodeLocations `json:"nodeLocations,omitempty"`
 }
 
-// ProxmoxClusterInitializationStatus provides observations of the ProxmoxCluster initialization process.
+// ProxmoxLxcClusterInitializationStatus provides observations of the ProxmoxLxcCluster initialization process.
 // +kubebuilder:validation:MinProperties=1
-type ProxmoxClusterInitializationStatus struct {
+type ProxmoxLxcClusterInitializationStatus struct {
 	// provisioned is true when the infrastructure provider reports that the Cluster's infrastructure is fully provisioned.
 	// NOTE: this field is part of the Cluster API contract, and it is used to orchestrate initial Cluster provisioning.
 	// +optional
@@ -293,7 +293,7 @@ type NodeLocations struct {
 // NodeLocation holds information about a single VM
 // in Proxmox.
 type NodeLocation struct {
-	// machine is the reference to the ProxmoxMachine that the node is on.
+	// machine is the reference to the ProxmoxLxcMachine that the node is on.
 	// +required
 	Machine corev1.LocalObjectReference `json:"machine,omitempty"`
 
@@ -310,13 +310,13 @@ type NodeLocation struct {
 // +kubebuilder:object:root=true
 // +kubebuilder:storageversion
 // +kubebuilder:subresource:status
-// +kubebuilder:resource:path=proxmoxclusters,scope=Namespaced,categories=cluster-api,singular=proxmoxcluster
+// +kubebuilder:resource:path=proxmoxlxcclusters,scope=Namespaced,categories=cluster-api,singular=proxmoxlxccluster,shortName=plxcc
 // +kubebuilder:printcolumn:name="Cluster",type="string",JSONPath=".metadata.labels['cluster\\.x-k8s\\.io/cluster-name']",description="Cluster"
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.initialization.provisioned",description="Cluster infrastructure is ready"
 // +kubebuilder:printcolumn:name="Endpoint",type="string",JSONPath=".spec.controlPlaneEndpoint",description="API Endpoint"
 
-// ProxmoxCluster is the Schema for the proxmoxclusters API.
-type ProxmoxCluster struct {
+// ProxmoxLxcCluster is the Schema for the proxmoxlxcclusters API.
+type ProxmoxLxcCluster struct {
 	metav1.TypeMeta `json:",inline"`
 	// metadata is the standard object metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
@@ -325,36 +325,36 @@ type ProxmoxCluster struct {
 
 	// spec is the Proxmox Cluster spec
 	// +required
-	Spec ProxmoxClusterSpec `json:"spec,omitzero"`
+	Spec ProxmoxLxcClusterSpec `json:"spec,omitzero"`
 
 	// status is the Proxmox Cluster status
 	// +optional
 	//nolint:kubeapilinter
-	Status ProxmoxClusterStatus `json:"status,omitempty,omitzero"`
+	Status ProxmoxLxcClusterStatus `json:"status,omitempty,omitzero"`
 	// Justification: this is the paradigm used by cluster-api.
 }
 
 // +kubebuilder:object:root=true
 
-// ProxmoxClusterList contains a list of ProxmoxCluster.
-type ProxmoxClusterList struct {
+// ProxmoxLxcClusterList contains a list of ProxmoxLxcCluster.
+type ProxmoxLxcClusterList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []ProxmoxCluster `json:"items"`
+	Items           []ProxmoxLxcCluster `json:"items"`
 }
 
-// GetConditions returns the observations of the operational state of the ProxmoxCluster resource.
-func (c *ProxmoxCluster) GetConditions() []metav1.Condition {
+// GetConditions returns the observations of the operational state of the ProxmoxLxcCluster resource.
+func (c *ProxmoxLxcCluster) GetConditions() []metav1.Condition {
 	return c.Status.Conditions
 }
 
-// SetConditions sets the underlying service state of the ProxmoxCluster to the predescribed []metav1.Condition.
-func (c *ProxmoxCluster) SetConditions(conditions []metav1.Condition) {
+// SetConditions sets the underlying service state of the ProxmoxLxcCluster to the predescribed []metav1.Condition.
+func (c *ProxmoxLxcCluster) SetConditions(conditions []metav1.Condition) {
 	c.Status.Conditions = conditions
 }
 
 // AddInClusterZoneRef will set the Zone references status for the provided pool.
-func (c *ProxmoxCluster) AddInClusterZoneRef(pool client.Object) {
+func (c *ProxmoxLxcCluster) AddInClusterZoneRef(pool client.Object) {
 	if pool == nil || pool.GetName() == "" {
 		c.Status.InClusterZoneRef = nil
 		return
@@ -402,7 +402,7 @@ func (c *ProxmoxCluster) AddInClusterZoneRef(pool client.Object) {
 
 // SetInClusterIPPoolRef will set the reference to the provided InClusterIPPool.
 // If nil was provided, the status field will be cleared.
-func (c *ProxmoxCluster) SetInClusterIPPoolRef(pool client.Object) {
+func (c *ProxmoxLxcCluster) SetInClusterIPPoolRef(pool client.Object) {
 	if pool == nil || pool.GetName() == "" {
 		c.Status.InClusterIPPoolRef = nil
 		return
@@ -430,7 +430,7 @@ func (c *ProxmoxCluster) SetInClusterIPPoolRef(pool client.Object) {
 
 // AddNodeLocation will add a node location to either the control plane or worker
 // node locations based on the isControlPlane parameter.
-func (c *ProxmoxCluster) AddNodeLocation(loc NodeLocation, isControlPlane bool) {
+func (c *ProxmoxLxcCluster) AddNodeLocation(loc NodeLocation, isControlPlane bool) {
 	if c.Status.NodeLocations == nil {
 		c.Status.NodeLocations = new(NodeLocations)
 	}
@@ -441,7 +441,7 @@ func (c *ProxmoxCluster) AddNodeLocation(loc NodeLocation, isControlPlane bool) 
 }
 
 // RemoveNodeLocation removes a node location from the status.
-func (c *ProxmoxCluster) RemoveNodeLocation(machineName string, isControlPlane bool) {
+func (c *ProxmoxLxcCluster) RemoveNodeLocation(machineName string, isControlPlane bool) {
 	nodeLocations := c.Status.NodeLocations
 
 	if nodeLocations == nil {
@@ -472,7 +472,7 @@ func (c *ProxmoxCluster) RemoveNodeLocation(machineName string, isControlPlane b
 // If the node location does not exist, it will be added.
 //
 // The function returns true if the value was added or updated, otherwise false.
-func (c *ProxmoxCluster) UpdateNodeLocation(machineName, node string, isControlPlane bool) bool {
+func (c *ProxmoxLxcCluster) UpdateNodeLocation(machineName, node string, isControlPlane bool) bool {
 	if !c.HasMachine(machineName, isControlPlane) {
 		loc := NodeLocation{
 			Node:    node,
@@ -502,12 +502,12 @@ func (c *ProxmoxCluster) UpdateNodeLocation(machineName, node string, isControlP
 }
 
 // HasMachine returns if true if a machine was found on any node.
-func (c *ProxmoxCluster) HasMachine(machineName string, isControlPlane bool) bool {
+func (c *ProxmoxLxcCluster) HasMachine(machineName string, isControlPlane bool) bool {
 	return c.GetNode(machineName, isControlPlane) != ""
 }
 
 // GetNode tries to return the Proxmox node for the provided machine name.
-func (c *ProxmoxCluster) GetNode(machineName string, isControlPlane bool) string {
+func (c *ProxmoxLxcCluster) GetNode(machineName string, isControlPlane bool) string {
 	if c.Status.NodeLocations == nil {
 		return ""
 	}
@@ -529,7 +529,7 @@ func (c *ProxmoxCluster) GetNode(machineName string, isControlPlane bool) string
 	return ""
 }
 
-func (c *ProxmoxCluster) addNodeLocation(loc NodeLocation, isControlPlane bool) {
+func (c *ProxmoxLxcCluster) addNodeLocation(loc NodeLocation, isControlPlane bool) {
 	if isControlPlane {
 		c.Status.NodeLocations.ControlPlane = append(c.Status.NodeLocations.ControlPlane, loc)
 		return
@@ -539,5 +539,5 @@ func (c *ProxmoxCluster) addNodeLocation(loc NodeLocation, isControlPlane bool) 
 }
 
 func init() {
-	objectTypes = append(objectTypes, &ProxmoxCluster{}, &ProxmoxClusterList{})
+	objectTypes = append(objectTypes, &ProxmoxLxcCluster{}, &ProxmoxLxcClusterList{})
 }

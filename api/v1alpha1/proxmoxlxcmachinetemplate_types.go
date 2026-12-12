@@ -21,19 +21,19 @@ import (
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 )
 
-// ProxmoxMachineTemplateSpec defines the desired state of ProxmoxMachineTemplate.
-type ProxmoxMachineTemplateSpec struct {
+// ProxmoxLxcMachineTemplateSpec defines the desired state of ProxmoxLxcMachineTemplate.
+type ProxmoxLxcMachineTemplateSpec struct {
 	// template is the Proxmox machine template resource.
 	// +required
-	Template ProxmoxMachineTemplateResource `json:"template,omitzero"`
+	Template ProxmoxLxcMachineTemplateResource `json:"template,omitzero"`
 }
 
 // +kubebuilder:object:root=true
-// +kubebuilder:resource:path=proxmoxmachinetemplates,scope=Namespaced,categories=cluster-api,shortName=pmt
+// +kubebuilder:resource:path=proxmoxlxcmachinetemplates,scope=Namespaced,categories=cluster-api,shortName=plxcmt
 // +kubebuilder:storageversion
 
-// ProxmoxMachineTemplate is the Schema for the proxmoxmachinetemplates API.
-type ProxmoxMachineTemplate struct {
+// ProxmoxLxcMachineTemplate is the Schema for the proxmoxlxcmachinetemplates API.
+type ProxmoxLxcMachineTemplate struct {
 	metav1.TypeMeta `json:",inline"`
 	// metadata is the standard object metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
@@ -42,11 +42,11 @@ type ProxmoxMachineTemplate struct {
 
 	// spec is the machine template spec.
 	// +required
-	Spec ProxmoxMachineTemplateSpec `json:"spec,omitzero"`
+	Spec ProxmoxLxcMachineTemplateSpec `json:"spec,omitzero"`
 }
 
-// ProxmoxMachineTemplateResource defines the spec and metadata for ProxmoxMachineTemplate supported by capi.
-type ProxmoxMachineTemplateResource struct {
+// ProxmoxLxcMachineTemplateResource defines the spec and metadata for ProxmoxLxcMachineTemplate supported by capi.
+type ProxmoxLxcMachineTemplateResource struct {
 	// metadata is the standard object metadata.
 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
 	// +optional
@@ -54,18 +54,18 @@ type ProxmoxMachineTemplateResource struct {
 
 	// spec is the Proxmox machine spec.
 	// +required
-	Spec ProxmoxMachineSpec `json:"spec,omitzero"`
+	Spec ProxmoxLxcMachineSpec `json:"spec,omitzero"`
 }
 
 // +kubebuilder:object:root=true
 
-// ProxmoxMachineTemplateList contains a list of ProxmoxMachineTemplate.
-type ProxmoxMachineTemplateList struct {
+// ProxmoxLxcMachineTemplateList contains a list of ProxmoxLxcMachineTemplate.
+type ProxmoxLxcMachineTemplateList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []ProxmoxMachineTemplate `json:"items"`
+	Items           []ProxmoxLxcMachineTemplate `json:"items"`
 }
 
 func init() {
-	objectTypes = append(objectTypes, &ProxmoxMachineTemplate{}, &ProxmoxMachineTemplateList{})
+	objectTypes = append(objectTypes, &ProxmoxLxcMachineTemplate{}, &ProxmoxLxcMachineTemplateList{})
 }

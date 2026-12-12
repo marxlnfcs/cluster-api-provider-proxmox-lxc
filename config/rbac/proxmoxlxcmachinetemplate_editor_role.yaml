@@ -1,27 +1,31 @@
-# permissions for end users to view proxmoxmachines.
+# permissions for end users to edit proxmoxlxcmachinetemplates.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   labels:
     app.kubernetes.io/name: clusterrole
-    app.kubernetes.io/instance: proxmoxmachine-viewer-role
+    app.kubernetes.io/instance: proxmoxlxcmachinetemplate-editor-role
     app.kubernetes.io/component: rbac
     app.kubernetes.io/created-by: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/part-of: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/managed-by: kustomize
-  name: proxmoxmachine-viewer-role
+  name: proxmoxlxcmachinetemplate-editor-role
 rules:
 - apiGroups:
-  - infrastructure.caplxc.cluster.x-k8s.io
+  - infrastructure.cluster.x-k8s.io
   resources:
-  - proxmoxmachines
+  - proxmoxlxcmachinetemplates
   verbs:
+  - create
+  - delete
   - get
   - list
+  - patch
+  - update
   - watch
 - apiGroups:
-  - infrastructure.caplxc.cluster.x-k8s.io
+  - infrastructure.cluster.x-k8s.io
   resources:
-  - proxmoxmachines/status
+  - proxmoxlxcmachinetemplates/status
   verbs:
   - get

@@ -48,8 +48,8 @@ import (
 	"github.com/ethalium/cluster-api-provider-proxmox-lxc/pkg/scope"
 )
 
-// ProxmoxMachineReconciler reconciles a ProxmoxMachine object.
-type ProxmoxMachineReconciler struct {
+// ProxmoxLxcMachineReconciler reconciles a ProxmoxLxcMachine object.
+type ProxmoxLxcMachineReconciler struct {
 	client.Client
 	APIReader     client.Reader
 	Scheme        *runtime.Scheme
@@ -58,19 +58,19 @@ type ProxmoxMachineReconciler struct {
 }
 
 // SetupWithManager sets up the controller with the Manager.
-func (r *ProxmoxMachineReconciler) SetupWithManager(mgr ctrl.Manager) error {
+func (r *ProxmoxLxcMachineReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&infrav1.ProxmoxMachine{}).
+		For(&infrav1.ProxmoxLxcMachine{}).
 		Watches(
 			&clusterv1.Machine{},
-			handler.EnqueueRequestsFromMapFunc(util.MachineToInfrastructureMapFunc(infrav1.GroupVersion.WithKind(infrav1.ProxmoxMachineKind))),
+			handler.EnqueueRequestsFromMapFunc(util.MachineToInfrastructureMapFunc(infrav1.GroupVersion.WithKind(infrav1.ProxmoxLxcMachineKind))),
 		).
 		Complete(r)
 }
 
-// +kubebuilder:rbac:groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachines,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachines/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachines/finalizers,verbs=update
+// +kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachines,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachines/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachines/finalizers,verbs=update
 // +kubebuilder:rbac:groups=cluster.x-k8s.io,resources=machines;machines/status,verbs=get;list;watch;patch
 // +kubebuilder:rbac:groups="",resources=secrets;,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=events,verbs=get;list;watch;create;update;patch
@@ -83,11 +83,11 @@ func (r *ProxmoxMachineReconciler) SetupWithManager(mgr ctrl.Manager) error {
 //
 // For more details, check Reconcile and its Result here:
 // - https://pkg.go.dev/sigs.k8s.io/controller-runtime@v0.14.4/pkg/reconcile
-func (r *ProxmoxMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, reterr error) {
+func (r *ProxmoxLxcMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, reterr error) {
 	logger := log.FromContext(ctx)
 
-	// Fetch the ProxmoxMachine instance.
-	proxmoxMachine := &infrav1.ProxmoxMachine{}
+	// Fetch the ProxmoxLxcMachine instance.
+	proxmoxMachine := &infrav1.ProxmoxLxcMachine{}
 	reader := r.APIReader
 	if reader == nil {
 		reader = r.Client
@@ -138,7 +138,7 @@ func (r *ProxmoxMachineReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	}
 
 	if annotations.IsPaused(cluster, proxmoxMachine) {
-		logger.Info("ProxmoxMachine or linked Cluster is marked as paused, not reconciling")
+		logger.Info("ProxmoxLxcMachine or linked Cluster is marked as paused, not reconciling")
 		return ctrl.Result{}, nil
 	}
 
@@ -149,27 +149,27 @@ func (r *ProxmoxMachineReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 		return ctrl.Result{}, errors.Errorf("error getting infra provider cluster or control plane object: %v", err)
 	}
 	if infraCluster == nil {
-		logger.Info("ProxmoxCluster is not ready yet")
+		logger.Info("ProxmoxLxcCluster is not ready yet")
 		return ctrl.Result{RequeueAfter: infrav1.DefaultReconcilerRequeue}, nil
 	}
 
 	// Create the machine scope
 	machineScope, err := scope.NewMachineScope(scope.MachineScopeParams{
-		Client:         r.Client,
-		APIReader:      reader,
-		Cluster:        cluster,
-		Machine:        machine,
-		InfraCluster:   infraCluster,
-		ProxmoxMachine: proxmoxMachine,
-		IPAMHelper:     ipam.NewHelper(r.Client, infraCluster.ProxmoxCluster),
-		Logger:         &logger,
+		Client:            r.Client,
+		APIReader:         reader,
+		Cluster:           cluster,
+		Machine:           machine,
+		InfraCluster:      infraCluster,
+		ProxmoxLxcMachine: proxmoxMachine,
+		IPAMHelper:        ipam.NewHelper(r.Client, infraCluster.ProxmoxLxcCluster),
+		Logger:            &logger,
 	})
 	if err != nil {
 		logger.Error(err, "failed to create scope")
 		return ctrl.Result{}, err
 	}
 
-	// Always close the scope when exiting this function, so we can persist any ProxmoxMachine changes.
+	// Always close the scope when exiting this function, so we can persist any ProxmoxLxcMachine changes.
 	defer func() {
 		if err := machineScope.Close(); err != nil && reterr == nil {
 			reterr = err
@@ -183,8 +183,8 @@ func (r *ProxmoxMachineReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	return r.reconcileNormal(ctx, machineScope)
 }
 
-func (r *ProxmoxMachineReconciler) reconcileDelete(ctx context.Context, machineScope *scope.MachineScope) (ctrl.Result, error) {
-	pm := machineScope.ProxmoxMachine
+func (r *ProxmoxLxcMachineReconciler) reconcileDelete(ctx context.Context, machineScope *scope.MachineScope) (ctrl.Result, error) {
+	pm := machineScope.ProxmoxLxcMachine
 	setContainerCondition(pm, metav1.ConditionFalse, clusterv1.DeletingReason, "")
 	removed, err := lxcservice.Delete(ctx, machineScope)
 	if err != nil {
@@ -198,8 +198,8 @@ func (r *ProxmoxMachineReconciler) reconcileDelete(ctx context.Context, machineS
 	return ctrl.Result{}, nil
 }
 
-func (r *ProxmoxMachineReconciler) reconcileNormal(ctx context.Context, machineScope *scope.MachineScope) (reconcile.Result, error) {
-	pm := machineScope.ProxmoxMachine
+func (r *ProxmoxLxcMachineReconciler) reconcileNormal(ctx context.Context, machineScope *scope.MachineScope) (reconcile.Result, error) {
+	pm := machineScope.ProxmoxLxcMachine
 	wait := ctrl.Result{RequeueAfter: infrav1.DefaultReconcilerRequeue}
 	if pm.Spec.LXC == nil {
 		setContainerCondition(pm, metav1.ConditionFalse, "LXCConfigurationMissing", "Create a replacement machine with spec.lxc for LXC provisioning")
@@ -240,23 +240,23 @@ func (r *ProxmoxMachineReconciler) reconcileNormal(ctx context.Context, machineS
 	return ctrl.Result{RequeueAfter: time.Minute}, nil
 }
 
-func setContainerCondition(pm *infrav1.ProxmoxMachine, status metav1.ConditionStatus, reason, message string) {
+func setContainerCondition(pm *infrav1.ProxmoxLxcMachine, status metav1.ConditionStatus, reason, message string) {
 	conditions.Set(pm, metav1.Condition{
-		Type:    infrav1.ProxmoxMachineContainerProvisionedCondition,
+		Type:    infrav1.ProxmoxLxcMachineContainerProvisionedCondition,
 		Status:  status,
 		Reason:  reason,
 		Message: message,
 	})
 }
 
-func (r *ProxmoxMachineReconciler) getInfraCluster(ctx context.Context, logger *logr.Logger, cluster *clusterv1.Cluster, proxmoxMachine *infrav1.ProxmoxMachine) (*scope.ClusterScope, error) {
-	if cluster.Spec.InfrastructureRef.APIGroup != infrav1.GroupVersion.Group || cluster.Spec.InfrastructureRef.Kind != infrav1.ProxmoxClusterKind {
-		return nil, errors.New("owner Cluster does not reference a CAPLXC ProxmoxCluster")
+func (r *ProxmoxLxcMachineReconciler) getInfraCluster(ctx context.Context, logger *logr.Logger, cluster *clusterv1.Cluster, proxmoxMachine *infrav1.ProxmoxLxcMachine) (*scope.ClusterScope, error) {
+	if cluster.Spec.InfrastructureRef.APIGroup != infrav1.GroupVersion.Group || cluster.Spec.InfrastructureRef.Kind != infrav1.ProxmoxLxcClusterKind {
+		return nil, errors.New("owner Cluster does not reference a CAPLXC ProxmoxLxcCluster")
 	}
 	var clusterScope *scope.ClusterScope
 	var err error
 
-	proxmoxCluster := &infrav1.ProxmoxCluster{}
+	proxmoxCluster := &infrav1.ProxmoxLxcCluster{}
 
 	infraClusterName := client.ObjectKey{
 		Namespace: proxmoxMachine.Namespace,
@@ -272,13 +272,13 @@ func (r *ProxmoxMachineReconciler) getInfraCluster(ctx context.Context, logger *
 
 	// Create the cluster scope
 	clusterScope, err = scope.NewClusterScope(scope.ClusterScopeParams{
-		Client:         r.Client,
-		Logger:         logger,
-		Cluster:        cluster,
-		ProxmoxCluster: proxmoxCluster,
-		ControllerName: "proxmoxmachine",
-		ProxmoxClient:  r.ProxmoxClient,
-		IPAMHelper:     ipam.NewHelper(r.Client, proxmoxCluster),
+		Client:            r.Client,
+		Logger:            logger,
+		Cluster:           cluster,
+		ProxmoxLxcCluster: proxmoxCluster,
+		ControllerName:    "proxmoxlxcmachine",
+		ProxmoxClient:     r.ProxmoxClient,
+		IPAMHelper:        ipam.NewHelper(r.Client, proxmoxCluster),
 	})
 	if err != nil {
 		return nil, err

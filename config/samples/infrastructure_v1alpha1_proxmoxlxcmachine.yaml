@@ -1,11 +1,11 @@
 ---
-apiVersion: infrastructure.caplxc.cluster.x-k8s.io/v1alpha1
-kind: ProxmoxMachine
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha1
+kind: ProxmoxLxcMachine
 metadata:
   labels:
     app.kubernetes.io/name: cluster-api-provider-proxmox-lxc
     app.kubernetes.io/managed-by: kustomize
-  name: proxmoxmachine-sample
+  name: proxmoxlxcmachine-sample
 spec:
   sourceNode: pve
   templateID: 9000

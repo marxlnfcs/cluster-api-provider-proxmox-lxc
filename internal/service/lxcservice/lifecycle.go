@@ -21,14 +21,14 @@ import (
 
 // Reconcile provisions a container, supplies its bootstrap data and waits for cloud-init.
 func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader, bootstrap Bootstrapper) (bool, error) {
-	if err := ValidateSpec(&m.ProxmoxMachine.Spec); err != nil {
+	if err := ValidateSpec(&m.ProxmoxLxcMachine.Spec); err != nil {
 		return false, err
 	}
 	api := m.InfraCluster.ProxmoxClient
 	if api == nil {
 		return false, errors.New("cannot provision without Proxmox credentials")
 	}
-	pm := m.ProxmoxMachine
+	pm := m.ProxmoxLxcMachine
 	settings := machineAddressSettings(m)
 	if (pm.Status.LXC == nil || !pm.Status.LXC.Configured) &&
 		(settings.ipv4 == infrav1.IPAddressModeDHCP || settings.ipv6 == infrav1.IPAddressModeDHCP || settings.ipv6 == infrav1.IPAddressModeSLAAC) &&
@@ -39,7 +39,7 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 	if target == "" {
 		target = pm.GetSourceNode()
 	}
-	for _, allowed := range [][]string{m.InfraCluster.ProxmoxCluster.Spec.AllowedNodes, pm.Spec.AllowedNodes} {
+	for _, allowed := range [][]string{m.InfraCluster.ProxmoxLxcCluster.Spec.AllowedNodes, pm.Spec.AllowedNodes} {
 		if len(allowed) != 0 && !slices.Contains(allowed, target) {
 			return false, fmt.Errorf("LXC target node %q is outside the configured allowedNodes", target)
 		}
@@ -146,7 +146,7 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		waitForIPv6 = settings.ipv6 == infrav1.IPAddressModeDHCP
 	}
 
-	addresses, err := machineAddresses(ctx, api, container, m.InfraCluster.ProxmoxCluster.Spec.ControlPlaneEndpoint.Host, waitForIPv4, waitForIPv6)
+	addresses, err := machineAddresses(ctx, api, container, m.InfraCluster.ProxmoxLxcCluster.Spec.ControlPlaneEndpoint.Host, waitForIPv4, waitForIPv6)
 	if err != nil || len(addresses) == 0 {
 		return false, err
 	}
@@ -156,7 +156,7 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 }
 
 func reconcileBootstrap(ctx context.Context, m *scope.MachineScope, reader client.Reader, api proxmox.Client, bootstrap Bootstrapper, container *pve.Container) (bool, error) {
-	pm := m.ProxmoxMachine
+	pm := m.ProxmoxLxcMachine
 	status := pm.Status.LXC
 	credentials := &corev1.Secret{}
 	secretKey := client.ObjectKey{Namespace: pm.Namespace, Name: pm.Spec.LXC.BootstrapSSHSecretRef}
@@ -234,7 +234,7 @@ func reserveID(ctx context.Context, api proxmox.Client, allocation *infrav1.VMID
 
 // Delete stops and removes an owned container and confirms its ID is gone.
 func Delete(ctx context.Context, m *scope.MachineScope) (bool, error) {
-	pm := m.ProxmoxMachine
+	pm := m.ProxmoxLxcMachine
 	status := pm.Status.LXC
 	if status == nil {
 		return true, nil
@@ -294,7 +294,7 @@ func fetchOwnedContainer(ctx context.Context, api proxmox.Client, guest *pve.Clu
 	return container, false, nil
 }
 
-func recordTask(pm *infrav1.ProxmoxMachine, task *pve.Task, err error) error {
+func recordTask(pm *infrav1.ProxmoxLxcMachine, task *pve.Task, err error) error {
 	if err != nil {
 		return err
 	}
@@ -305,7 +305,7 @@ func recordTask(pm *infrav1.ProxmoxMachine, task *pve.Task, err error) error {
 	return nil
 }
 
-func settleTask(ctx context.Context, api proxmox.Client, pm *infrav1.ProxmoxMachine) (bool, error) {
+func settleTask(ctx context.Context, api proxmox.Client, pm *infrav1.ProxmoxLxcMachine) (bool, error) {
 	if pm.Status.TaskRef == nil {
 		return false, nil
 	}

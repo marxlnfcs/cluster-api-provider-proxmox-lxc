@@ -3,7 +3,7 @@
 # and allow the plugins properly work.
 # More info: https://book.kubebuilder.io/reference/project-config.html
 cliVersion: 4.16.0
-domain: caplxc.cluster.x-k8s.io
+domain: cluster.x-k8s.io
 layout:
 - go.kubebuilder.io/v4
 projectName: cluster-api-provider-proxmox-lxc
@@ -13,9 +13,9 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: caplxc.cluster.x-k8s.io
+  domain: cluster.x-k8s.io
   group: infrastructure
-  kind: ProxmoxCluster
+  kind: ProxmoxLxcCluster
   path: github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1
   version: v1alpha1
   webhooks:
@@ -26,9 +26,9 @@ resources:
     crdVersion: v1
     namespaced: true
   controller: true
-  domain: caplxc.cluster.x-k8s.io
+  domain: cluster.x-k8s.io
   group: infrastructure
-  kind: ProxmoxMachine
+  kind: ProxmoxLxcMachine
   path: github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1
   version: v1alpha1
   webhooks:
@@ -38,9 +38,9 @@ resources:
 - api:
     crdVersion: v1
     namespaced: true
-  domain: caplxc.cluster.x-k8s.io
+  domain: cluster.x-k8s.io
   group: infrastructure
-  kind: ProxmoxClusterTemplate
+  kind: ProxmoxLxcClusterTemplate
   path: github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1
   version: v1alpha1
   webhooks:
@@ -50,9 +50,9 @@ resources:
 - api:
     crdVersion: v1
     namespaced: true
-  domain: caplxc.cluster.x-k8s.io
+  domain: cluster.x-k8s.io
   group: infrastructure
-  kind: ProxmoxMachineTemplate
+  kind: ProxmoxLxcMachineTemplate
   path: github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1
   version: v1alpha1
   webhooks:

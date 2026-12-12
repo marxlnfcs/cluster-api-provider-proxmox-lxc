@@ -4,23 +4,23 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.19.0
-  name: proxmoxmachines.infrastructure.caplxc.cluster.x-k8s.io
+  name: proxmoxlxcmachines.infrastructure.cluster.x-k8s.io
 spec:
-  group: infrastructure.caplxc.cluster.x-k8s.io
+  group: infrastructure.cluster.x-k8s.io
   names:
     categories:
     - cluster-api
-    - proxmox
-    kind: ProxmoxMachine
-    listKind: ProxmoxMachineList
-    plural: proxmoxmachines
+    - proxmox-lxc
+    kind: ProxmoxLxcMachine
+    listKind: ProxmoxLxcMachineList
+    plural: proxmoxlxcmachines
     shortNames:
-    - moxm
-    singular: proxmoxmachine
+    - plxcm
+    singular: proxmoxlxcmachine
   scope: Namespaced
   versions:
   - additionalPrinterColumns:
-    - description: Cluster to which this ProxmoxMachine belongs
+    - description: Cluster to which this ProxmoxLxcMachine belongs
       jsonPath: .metadata.labels.cluster\.x-k8s\.io/cluster-name
       name: Cluster
       type: string
@@ -36,14 +36,14 @@ spec:
       jsonPath: .spec.providerID
       name: Provider_ID
       type: string
-    - description: Machine object which owns with this ProxmoxMachine
+    - description: Machine object which owns with this ProxmoxLxcMachine
       jsonPath: .metadata.ownerReferences[?(@.kind=="Machine")].name
       name: Machine
       type: string
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: ProxmoxMachine is the Schema for the proxmoxmachines API.
+        description: ProxmoxLxcMachine is the Schema for the proxmoxlxcmachines API.
         properties:
           apiVersion:
             description: |-
@@ -73,7 +73,7 @@ spec:
 
                   This field is optional and should only be set if you want to restrict
                   the nodes where the VM can be cloned.
-                  If not set, the ProxmoxCluster will be used to determine the nodes.
+                  If not set, the ProxmoxLxcCluster will be used to determine the nodes.
                 items:
                   type: string
                 type: array
@@ -218,7 +218,7 @@ spec:
                         dnsServers:
                           description: |-
                             dnsServers contains information about nameservers to be used for this interface.
-                            If this field is not set, it will use the default dns servers from the ProxmoxCluster.
+                            If this field is not set, it will use the default dns servers from the ProxmoxLxcCluster.
                           items:
                             type: string
                           minItems: 1
@@ -538,7 +538,7 @@ spec:
                   Setting the `Target` field will tell Proxmox to clone the
                   VM on that target node.
 
-                  When Target is not set and the ProxmoxCluster contains
+                  When Target is not set and the ProxmoxLxcCluster contains
                   a set of `AllowedNodes`, the algorithm will instead evenly
                   distribute the VMs across the nodes from that list.
 
@@ -594,7 +594,7 @@ spec:
                 - matchTags
                 type: object
               virtualMachineID:
-                description: virtualMachineID is the Proxmox identifier for the ProxmoxMachine
+                description: virtualMachineID is the Proxmox identifier for the ProxmoxLxcMachine
                   VM.
                 format: int64
                 type: integer
@@ -674,7 +674,7 @@ spec:
                   an injected bootstrap data.
                 type: boolean
               conditions:
-                description: conditions defines current service state of the ProxmoxMachine.
+                description: conditions defines current service state of the ProxmoxLxcMachine.
                 items:
                   description: Condition contains details for one aspect of the current
                     state of this API Resource.
@@ -736,7 +736,7 @@ spec:
                 x-kubernetes-list-type: map
               initialization:
                 description: |-
-                  initialization provides observations of the ProxmoxMachine initialization process.
+                  initialization provides observations of the ProxmoxLxcMachine initialization process.
                   NOTE: Fields in this struct are part of the Cluster API contract and are used to orchestrate initial Machine provisioning.
                 minProperties: 1
                 properties:
@@ -848,7 +848,7 @@ spec:
                 type: string
               taskRef:
                 description: |-
-                  taskRef is a managed object reference to a Task related to the ProxmoxMachine.
+                  taskRef is a managed object reference to a Task related to the ProxmoxLxcMachine.
                   This value is set automatically at runtime and should not be set or
                   modified by users.
                 type: string

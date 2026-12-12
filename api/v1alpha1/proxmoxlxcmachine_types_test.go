@@ -29,13 +29,13 @@ import (
 	. "github.com/ethalium/cluster-api-provider-proxmox-lxc/pkg/consts"
 )
 
-func defaultMachine() *ProxmoxMachine {
-	return &ProxmoxMachine{
+func defaultMachine() *ProxmoxLxcMachine {
+	return &ProxmoxLxcMachine{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "test-machine",
 			Namespace: metav1.NamespaceDefault,
 		},
-		Spec: ProxmoxMachineSpec{
+		Spec: ProxmoxLxcMachineSpec{
 			ProviderID:       "proxmox://a1b2c3d4-e5f6-7890-abcd-ef1234567890",
 			VirtualMachineID: new(int64(100)),
 			VirtualMachineCloneSpec: VirtualMachineCloneSpec{
@@ -59,7 +59,7 @@ func defaultMachine() *ProxmoxMachine {
 	}
 }
 
-var _ = Describe("ProxmoxMachine Test", func() {
+var _ = Describe("ProxmoxLxcMachine Test", func() {
 	AfterEach(func() {
 		err := k8sClient.Delete(context.Background(), defaultMachine())
 		Expect(client.IgnoreNotFound(err)).To(Succeed())
@@ -143,7 +143,7 @@ var _ = Describe("ProxmoxMachine Test", func() {
 
 			// Iterate through each test case
 			for i, testCase := range testCases {
-				// Create a new ProxmoxMachine object for each test case
+				// Create a new ProxmoxLxcMachine object for each test case
 				dm := defaultMachine()
 
 				// Set the name of the machine to a unique value based on the test case index

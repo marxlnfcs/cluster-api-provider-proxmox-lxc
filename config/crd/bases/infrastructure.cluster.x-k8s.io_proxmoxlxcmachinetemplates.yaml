@@ -4,24 +4,24 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.19.0
-  name: proxmoxmachinetemplates.infrastructure.caplxc.cluster.x-k8s.io
+  name: proxmoxlxcmachinetemplates.infrastructure.cluster.x-k8s.io
 spec:
-  group: infrastructure.caplxc.cluster.x-k8s.io
+  group: infrastructure.cluster.x-k8s.io
   names:
     categories:
     - cluster-api
-    kind: ProxmoxMachineTemplate
-    listKind: ProxmoxMachineTemplateList
-    plural: proxmoxmachinetemplates
+    kind: ProxmoxLxcMachineTemplate
+    listKind: ProxmoxLxcMachineTemplateList
+    plural: proxmoxlxcmachinetemplates
     shortNames:
-    - pmt
-    singular: proxmoxmachinetemplate
+    - plxcmt
+    singular: proxmoxlxcmachinetemplate
   scope: Namespaced
   versions:
   - name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: ProxmoxMachineTemplate is the Schema for the proxmoxmachinetemplates
+        description: ProxmoxLxcMachineTemplate is the Schema for the proxmoxlxcmachinetemplates
           API.
         properties:
           apiVersion:
@@ -83,7 +83,7 @@ spec:
 
                           This field is optional and should only be set if you want to restrict
                           the nodes where the VM can be cloned.
-                          If not set, the ProxmoxCluster will be used to determine the nodes.
+                          If not set, the ProxmoxLxcCluster will be used to determine the nodes.
                         items:
                           type: string
                         type: array
@@ -231,7 +231,7 @@ spec:
                                 dnsServers:
                                   description: |-
                                     dnsServers contains information about nameservers to be used for this interface.
-                                    If this field is not set, it will use the default dns servers from the ProxmoxCluster.
+                                    If this field is not set, it will use the default dns servers from the ProxmoxLxcCluster.
                                   items:
                                     type: string
                                   minItems: 1
@@ -563,7 +563,7 @@ spec:
                           Setting the `Target` field will tell Proxmox to clone the
                           VM on that target node.
 
-                          When Target is not set and the ProxmoxCluster contains
+                          When Target is not set and the ProxmoxLxcCluster contains
                           a set of `AllowedNodes`, the algorithm will instead evenly
                           distribute the VMs across the nodes from that list.
 
@@ -621,7 +621,7 @@ spec:
                         type: object
                       virtualMachineID:
                         description: virtualMachineID is the Proxmox identifier for
-                          the ProxmoxMachine VM.
+                          the ProxmoxLxcMachine VM.
                         format: int64
                         type: integer
                       vmIDRange:

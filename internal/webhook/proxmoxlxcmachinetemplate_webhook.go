@@ -33,30 +33,30 @@ import (
 	"github.com/ethalium/cluster-api-provider-proxmox-lxc/internal/service/lxcservice"
 )
 
-// ProxmoxMachineTemplate is a type that implements
+// ProxmoxLxcMachineTemplate is a type that implements
 // the interfaces from the admission package.
-type ProxmoxMachineTemplate struct{}
+type ProxmoxLxcMachineTemplate struct{}
 
 // SetupWebhookWithManager sets up the webhook with the
 // custom interfaces.
-func (p *ProxmoxMachineTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
+func (p *ProxmoxLxcMachineTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr).
-		For(&infrav1.ProxmoxMachineTemplate{}).
+		For(&infrav1.ProxmoxLxcMachineTemplate{}).
 		WithDefaulter(p).
 		WithValidator(p).
 		Complete()
 }
 
-// +kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachinetemplate,mutating=false,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachinetemplates,versions=v1alpha1,name=validation.proxmoxmachinetemplate.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
-// +kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxmachinetemplate,mutating=true,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxmachinetemplates,versions=v1alpha1,name=default.proxmoxmachinetemplate.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachinetemplate,mutating=false,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachinetemplates,versions=v1alpha1,name=validation.proxmoxlxcmachinetemplate.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxcmachinetemplate,mutating=true,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcmachinetemplates,versions=v1alpha1,name=default.proxmoxlxcmachinetemplate.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
 
 // ValidateCreate implements the creation validation function.
-func (p *ProxmoxMachineTemplate) ValidateCreate(_ context.Context, obj runtime.Object) (warnings admission.Warnings, err error) {
+func (p *ProxmoxLxcMachineTemplate) ValidateCreate(_ context.Context, obj runtime.Object) (warnings admission.Warnings, err error) {
 	var allErrs field.ErrorList
 
-	machine, ok := obj.(*infrav1.ProxmoxMachineTemplate)
+	machine, ok := obj.(*infrav1.ProxmoxLxcMachineTemplate)
 	if !ok {
-		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxMachine but got %T", obj))
+		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxLxcMachine but got %T", obj))
 	}
 
 	if machine.Spec.Template.Spec.ProviderID != "" {
@@ -75,17 +75,17 @@ func (p *ProxmoxMachineTemplate) ValidateCreate(_ context.Context, obj runtime.O
 }
 
 // ValidateUpdate implements the update validation function.
-func (p *ProxmoxMachineTemplate) ValidateUpdate(ctx context.Context, old, newObj runtime.Object) (warnings admission.Warnings, err error) {
+func (p *ProxmoxLxcMachineTemplate) ValidateUpdate(ctx context.Context, old, newObj runtime.Object) (warnings admission.Warnings, err error) {
 	var allErrs field.ErrorList
 
-	oldMachineTemplate, ok := old.(*infrav1.ProxmoxMachineTemplate)
+	oldMachineTemplate, ok := old.(*infrav1.ProxmoxLxcMachineTemplate)
 	if !ok {
-		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected an ProxmoxMachineTemplate old object but got a %T", old))
+		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected an ProxmoxLxcMachineTemplate old object but got a %T", old))
 	}
 
-	newMachineTemplate, ok := newObj.(*infrav1.ProxmoxMachineTemplate)
+	newMachineTemplate, ok := newObj.(*infrav1.ProxmoxLxcMachineTemplate)
 	if !ok {
-		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected an ProxmoxMachineTemplate new object but got a %T", newObj))
+		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected an ProxmoxLxcMachineTemplate new object but got a %T", newObj))
 	}
 
 	req, err := admission.RequestFromContext(ctx)
@@ -94,14 +94,14 @@ func (p *ProxmoxMachineTemplate) ValidateUpdate(ctx context.Context, old, newObj
 	}
 
 	// The Cluster API topology controller performs dry-run server-side-applies to
-	// decide whether it needs to rotate per-cluster ProxmoxMachineTemplates during a
+	// decide whether it needs to rotate per-cluster ProxmoxLxcMachineTemplates during a
 	// ClusterClass-driven upgrade. Enforcing immutability on those requests denies the
 	// dry-run and wedges the upgrade, so skip the check for topology dry-run requests
 	// (marked with the TopologyDryRunAnnotation). Regular kubectl dry-run still enforces
 	// immutability, matching CAPV/CAPA/CAPD behaviour.
 	if !topology.IsDryRunRequest(req, newMachineTemplate) &&
 		!reflect.DeepEqual(newMachineTemplate.Spec, oldMachineTemplate.Spec) {
-		allErrs = append(allErrs, field.Forbidden(field.NewPath("spec"), "ProxmoxMachineTemplate is immutable"))
+		allErrs = append(allErrs, field.Forbidden(field.NewPath("spec"), "ProxmoxLxcMachineTemplate is immutable"))
 	}
 
 	if len(allErrs) == 0 {
@@ -112,11 +112,11 @@ func (p *ProxmoxMachineTemplate) ValidateUpdate(ctx context.Context, old, newObj
 }
 
 // ValidateDelete implements the deletion validation function.
-func (p *ProxmoxMachineTemplate) ValidateDelete(_ context.Context, _ runtime.Object) (warnings admission.Warnings, err error) {
+func (p *ProxmoxLxcMachineTemplate) ValidateDelete(_ context.Context, _ runtime.Object) (warnings admission.Warnings, err error) {
 	return nil, nil
 }
 
-// Default implements the defaulting (mutating) webhook for ProxmoxMachineTemplates.
-func (p *ProxmoxMachineTemplate) Default(_ context.Context, _ runtime.Object) error {
+// Default implements the defaulting (mutating) webhook for ProxmoxLxcMachineTemplates.
+func (p *ProxmoxLxcMachineTemplate) Default(_ context.Context, _ runtime.Object) error {
 	return nil
 }

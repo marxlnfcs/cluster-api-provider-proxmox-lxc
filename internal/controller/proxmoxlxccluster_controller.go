@@ -56,8 +56,8 @@ const (
 	ControlPlaneEndpointPort = 6443
 )
 
-// ProxmoxClusterReconciler reconciles a ProxmoxCluster object.
-type ProxmoxClusterReconciler struct {
+// ProxmoxLxcClusterReconciler reconciles a ProxmoxLxcCluster object.
+type ProxmoxLxcClusterReconciler struct {
 	client.Client
 	Scheme        *runtime.Scheme
 	Recorder      record.EventRecorder
@@ -65,21 +65,21 @@ type ProxmoxClusterReconciler struct {
 }
 
 // SetupWithManager sets up the controller with the Manager.
-func (r *ProxmoxClusterReconciler) SetupWithManager(ctx context.Context, mgr ctrl.Manager) error {
+func (r *ProxmoxLxcClusterReconciler) SetupWithManager(ctx context.Context, mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&infrav1.ProxmoxCluster{}).
+		For(&infrav1.ProxmoxLxcCluster{}).
 		WithEventFilter(predicates.ResourceNotPaused(r.Scheme, ctrl.LoggerFrom(ctx))).
 		Watches(&clusterv1.Cluster{},
-			handler.EnqueueRequestsFromMapFunc(clusterutil.ClusterToInfrastructureMapFunc(ctx, infrav1.GroupVersion.WithKind(infrav1.ProxmoxClusterKind), mgr.GetClient(), &infrav1.ProxmoxCluster{})),
+			handler.EnqueueRequestsFromMapFunc(clusterutil.ClusterToInfrastructureMapFunc(ctx, infrav1.GroupVersion.WithKind(infrav1.ProxmoxLxcClusterKind), mgr.GetClient(), &infrav1.ProxmoxLxcCluster{})),
 			builder.WithPredicates(predicates.ClusterUnpaused(r.Scheme, ctrl.LoggerFrom(ctx)))).
 		WithEventFilter(predicates.ResourceIsNotExternallyManaged(r.Scheme, ctrl.LoggerFrom(ctx))).
 		Complete(r)
 }
 
 // +kubebuilder:rbac:groups=core,resources=secrets,verbs=get;list;watch;patch
-// +kubebuilder:rbac:groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclusters,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclusters/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclusters/finalizers,verbs=update
+// +kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclusters,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclusters/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclusters/finalizers,verbs=update
 
 // +kubebuilder:rbac:groups=cluster.x-k8s.io,resources=clusters;clusters/status,verbs=get;list;watch;patch
 
@@ -93,10 +93,10 @@ func (r *ProxmoxClusterReconciler) SetupWithManager(ctx context.Context, mgr ctr
 //
 // For more details, check Reconcile and its Result here:
 // - https://pkg.go.dev/sigs.k8s.io/controller-runtime@v0.14.4/pkg/reconcile
-func (r *ProxmoxClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, reterr error) {
+func (r *ProxmoxLxcClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, reterr error) {
 	logger := log.FromContext(ctx)
 
-	proxmoxCluster := &infrav1.ProxmoxCluster{}
+	proxmoxCluster := &infrav1.ProxmoxLxcCluster{}
 	if err := r.Client.Get(ctx, req.NamespacedName, proxmoxCluster); err != nil {
 		if apierrors.IsNotFound(err) {
 			return ctrl.Result{}, nil
@@ -110,7 +110,7 @@ func (r *ProxmoxClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 		return ctrl.Result{}, err
 	}
 	if cluster == nil {
-		logger.Info("Waiting for Cluster Controller to set OwnerRef on ProxmoxCluster")
+		logger.Info("Waiting for Cluster Controller to set OwnerRef on ProxmoxLxcCluster")
 		return ctrl.Result{}, nil
 	}
 
@@ -118,26 +118,26 @@ func (r *ProxmoxClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	ctx = ctrl.LoggerInto(ctx, logger)
 
 	if annotations.IsPaused(cluster, proxmoxCluster) {
-		logger.Info("ProxmoxCluster or owning Cluster is marked as paused, not reconciling")
+		logger.Info("ProxmoxLxcCluster or owning Cluster is marked as paused, not reconciling")
 
 		return ctrl.Result{}, nil
 	}
 
 	// Create the scope.
 	clusterScope, err := scope.NewClusterScope(scope.ClusterScopeParams{
-		Client:         r.Client,
-		Logger:         &logger,
-		Cluster:        cluster,
-		ProxmoxCluster: proxmoxCluster,
-		ControllerName: "proxmoxcluster",
-		ProxmoxClient:  r.ProxmoxClient,
-		IPAMHelper:     ipam.NewHelper(r.Client, proxmoxCluster.DeepCopy()),
+		Client:            r.Client,
+		Logger:            &logger,
+		Cluster:           cluster,
+		ProxmoxLxcCluster: proxmoxCluster,
+		ControllerName:    "proxmoxlxccluster",
+		ProxmoxClient:     r.ProxmoxClient,
+		IPAMHelper:        ipam.NewHelper(r.Client, proxmoxCluster.DeepCopy()),
 	})
 	if err != nil {
 		return reconcile.Result{}, errors.Errorf("failed to create scope: %+v", err)
 	}
 
-	// Always close the scope when exiting this function so we can persist any ProxmoxCluster changes.
+	// Always close the scope when exiting this function so we can persist any ProxmoxLxcCluster changes.
 	defer func() {
 		if err := clusterScope.Close(); err != nil && reterr == nil {
 			reterr = err
@@ -153,19 +153,19 @@ func (r *ProxmoxClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	return r.reconcileNormal(ctx, clusterScope)
 }
 
-func (r *ProxmoxClusterReconciler) reconcileDelete(ctx context.Context, clusterScope *scope.ClusterScope) (reconcile.Result, error) {
+func (r *ProxmoxLxcClusterReconciler) reconcileDelete(ctx context.Context, clusterScope *scope.ClusterScope) (reconcile.Result, error) {
 	// We want to prevent deletion unless the owning cluster was flagged for deletion.
 	if clusterScope.Cluster.DeletionTimestamp.IsZero() {
-		clusterScope.Error(errors.New("deletion was requested but owning cluster wasn't deleted"), "Unable to delete ProxmoxCluster")
+		clusterScope.Error(errors.New("deletion was requested but owning cluster wasn't deleted"), "Unable to delete ProxmoxLxcCluster")
 		// We stop reconciling here. It will be triggered again once the owning cluster was deleted.
 		return reconcile.Result{}, nil
 	}
 
-	clusterScope.Logger.V(4).Info("Reconciling ProxmoxCluster delete")
+	clusterScope.Logger.V(4).Info("Reconciling ProxmoxLxcCluster delete")
 	// Deletion usually should be triggered through the deletion of the owning cluster.
-	// If the ProxmoxCluster was also flagged for deletion (e.g. deletion using the manifest file)
-	// we should only allow to remove the finalizer when there are no ProxmoxMachines left.
-	machines, err := clusterScope.ListProxmoxMachinesForCluster(ctx)
+	// If the ProxmoxLxcCluster was also flagged for deletion (e.g. deletion using the manifest file)
+	// we should only allow to remove the finalizer when there are no ProxmoxLxcMachines left.
+	machines, err := clusterScope.ListProxmoxLxcMachinesForCluster(ctx)
 	if err != nil {
 		return reconcile.Result{}, errors.Wrapf(err, "could not retrieve proxmox machines for cluster %q", clusterScope.InfraClusterName())
 	}
@@ -181,25 +181,25 @@ func (r *ProxmoxClusterReconciler) reconcileDelete(ctx context.Context, clusterS
 	}
 
 	clusterScope.Info("cluster deleted successfully")
-	ctrlutil.RemoveFinalizer(clusterScope.ProxmoxCluster, infrav1.ClusterFinalizer)
+	ctrlutil.RemoveFinalizer(clusterScope.ProxmoxLxcCluster, infrav1.ClusterFinalizer)
 	return ctrl.Result{}, nil
 }
 
-func (r *ProxmoxClusterReconciler) reconcileNormal(ctx context.Context, clusterScope *scope.ClusterScope) (reconcile.Result, error) {
-	clusterScope.Logger.Info("Reconciling ProxmoxCluster")
+func (r *ProxmoxLxcClusterReconciler) reconcileNormal(ctx context.Context, clusterScope *scope.ClusterScope) (reconcile.Result, error) {
+	clusterScope.Logger.Info("Reconciling ProxmoxLxcCluster")
 
-	// If the ProxmoxCluster doesn't have our finalizer, add it.
-	ctrlutil.AddFinalizer(clusterScope.ProxmoxCluster, infrav1.ClusterFinalizer)
+	// If the ProxmoxLxcCluster doesn't have our finalizer, add it.
+	ctrlutil.AddFinalizer(clusterScope.ProxmoxLxcCluster, infrav1.ClusterFinalizer)
 
-	if ptr.Deref(clusterScope.ProxmoxCluster.Spec.ExternalManagedControlPlane, false) {
-		if clusterScope.ProxmoxCluster.Spec.ControlPlaneEndpoint.IsZero() {
-			clusterScope.Logger.Info("ProxmoxCluster is not ready, missing or waiting for a ControlPlaneEndpoint")
+	if ptr.Deref(clusterScope.ProxmoxLxcCluster.Spec.ExternalManagedControlPlane, false) {
+		if clusterScope.ProxmoxLxcCluster.Spec.ControlPlaneEndpoint.IsZero() {
+			clusterScope.Logger.Info("ProxmoxLxcCluster is not ready, missing or waiting for a ControlPlaneEndpoint")
 
-			conditions.Set(clusterScope.ProxmoxCluster, metav1.Condition{
-				Type:    infrav1.ProxmoxClusterProxmoxAvailableCondition,
+			conditions.Set(clusterScope.ProxmoxLxcCluster, metav1.Condition{
+				Type:    infrav1.ProxmoxLxcClusterProxmoxAvailableCondition,
 				Status:  metav1.ConditionFalse,
-				Reason:  infrav1.ProxmoxClusterProxmoxAvailableMissingControlPlaneEndpointReason,
-				Message: "The ProxmoxCluster is missing or waiting for a ControlPlaneEndpoint",
+				Reason:  infrav1.ProxmoxLxcClusterProxmoxAvailableMissingControlPlaneEndpointReason,
+				Message: "The ProxmoxLxcCluster is missing or waiting for a ControlPlaneEndpoint",
 			})
 
 			return ctrl.Result{RequeueAfter: 200 * time.Millisecond}, nil
@@ -216,12 +216,12 @@ func (r *ProxmoxClusterReconciler) reconcileNormal(ctx context.Context, clusterS
 	}
 
 	if err := r.reconcileNormalCredentialsSecret(ctx, clusterScope); err != nil {
-		reason := infrav1.ProxmoxClusterProxmoxAvailableProxmoxUnreachableReason
+		reason := infrav1.ProxmoxLxcClusterProxmoxAvailableProxmoxUnreachableReason
 		if apierrors.IsNotFound(err) {
-			reason = infrav1.ProxmoxClusterProxmoxAvailableCredentialsNotFoundReason
+			reason = infrav1.ProxmoxLxcClusterProxmoxAvailableCredentialsNotFoundReason
 		}
-		conditions.Set(clusterScope.ProxmoxCluster, metav1.Condition{
-			Type:    infrav1.ProxmoxClusterProxmoxAvailableCondition,
+		conditions.Set(clusterScope.ProxmoxLxcCluster, metav1.Condition{
+			Type:    infrav1.ProxmoxLxcClusterProxmoxAvailableCondition,
 			Status:  metav1.ConditionFalse,
 			Reason:  reason,
 			Message: err.Error(),
@@ -229,8 +229,8 @@ func (r *ProxmoxClusterReconciler) reconcileNormal(ctx context.Context, clusterS
 		return reconcile.Result{}, err
 	}
 
-	conditions.Set(clusterScope.ProxmoxCluster, metav1.Condition{
-		Type:   infrav1.ProxmoxClusterProxmoxAvailableCondition,
+	conditions.Set(clusterScope.ProxmoxLxcCluster, metav1.Condition{
+		Type:   infrav1.ProxmoxLxcClusterProxmoxAvailableCondition,
 		Status: metav1.ConditionTrue,
 		Reason: clusterv1.ProvisionedReason,
 	})
@@ -240,7 +240,7 @@ func (r *ProxmoxClusterReconciler) reconcileNormal(ctx context.Context, clusterS
 	return ctrl.Result{}, nil
 }
 
-func (r *ProxmoxClusterReconciler) reconcileIPAM(ctx context.Context, clusterScope *scope.ClusterScope) (reconcile.Result, error) {
+func (r *ProxmoxLxcClusterReconciler) reconcileIPAM(ctx context.Context, clusterScope *scope.ClusterScope) (reconcile.Result, error) {
 	if err := clusterScope.IPAMHelper.CreateOrUpdateInClusterIPPool(ctx); err != nil {
 		if errors.Is(err, ipam.ErrMissingAddresses) {
 			clusterScope.Info("Missing addresses in cluster IPAM config, not reconciling")
@@ -249,7 +249,7 @@ func (r *ProxmoxClusterReconciler) reconcileIPAM(ctx context.Context, clusterSco
 		return ctrl.Result{}, err
 	}
 
-	proxmoxCluster := clusterScope.ProxmoxCluster
+	proxmoxCluster := clusterScope.ProxmoxLxcCluster
 	ipPools := []string{}
 	if proxmoxCluster.Spec.IPv4Config.UsesIPAM() {
 		ipPools = append(ipPools, ipam.InClusterPoolFormat(proxmoxCluster, nil, infrav1.IPv4Format))
@@ -291,15 +291,15 @@ func (r *ProxmoxClusterReconciler) reconcileIPAM(ctx context.Context, clusterSco
 	return reconcile.Result{}, nil
 }
 
-func (r *ProxmoxClusterReconciler) reconcileNormalCredentialsSecret(ctx context.Context, clusterScope *scope.ClusterScope) error {
-	proxmoxCluster := clusterScope.ProxmoxCluster
+func (r *ProxmoxLxcClusterReconciler) reconcileNormalCredentialsSecret(ctx context.Context, clusterScope *scope.ClusterScope) error {
+	proxmoxCluster := clusterScope.ProxmoxLxcCluster
 	if !hasCredentialsRef(proxmoxCluster) {
 		return nil
 	}
 
 	secret := &corev1.Secret{}
 	secretKey := client.ObjectKey{
-		Namespace: getNamespaceFromProxmoxCluster(proxmoxCluster),
+		Namespace: getNamespaceFromProxmoxLxcCluster(proxmoxCluster),
 		Name:      proxmoxCluster.Spec.CredentialsRef.Name,
 	}
 	err := r.Client.Get(ctx, secretKey, secret)
@@ -312,11 +312,11 @@ func (r *ProxmoxClusterReconciler) reconcileNormalCredentialsSecret(ctx context.
 		return err
 	}
 
-	// Ensure the ProxmoxCluster is an owner and that the APIVersion is up-to-date.
+	// Ensure the ProxmoxLxcCluster is an owner and that the APIVersion is up-to-date.
 	secret.SetOwnerReferences(clusterutil.EnsureOwnerRef(secret.GetOwnerReferences(),
 		metav1.OwnerReference{
 			APIVersion: infrav1.GroupVersion.String(),
-			Kind:       "ProxmoxCluster",
+			Kind:       "ProxmoxLxcCluster",
 			Name:       proxmoxCluster.Name,
 			UID:        proxmoxCluster.UID,
 		},
@@ -330,8 +330,8 @@ func (r *ProxmoxClusterReconciler) reconcileNormalCredentialsSecret(ctx context.
 	return helper.Patch(ctx, secret)
 }
 
-func (r *ProxmoxClusterReconciler) reconcileDeleteCredentialsSecret(ctx context.Context, clusterScope *scope.ClusterScope) error {
-	proxmoxCluster := clusterScope.ProxmoxCluster
+func (r *ProxmoxLxcClusterReconciler) reconcileDeleteCredentialsSecret(ctx context.Context, clusterScope *scope.ClusterScope) error {
+	proxmoxCluster := clusterScope.ProxmoxLxcCluster
 	if !hasCredentialsRef(proxmoxCluster) {
 		return nil
 	}
@@ -341,7 +341,7 @@ func (r *ProxmoxClusterReconciler) reconcileDeleteCredentialsSecret(ctx context.
 	// Remove finalizer on Identity Secret
 	secret := &corev1.Secret{}
 	secretKey := client.ObjectKey{
-		Namespace: getNamespaceFromProxmoxCluster(proxmoxCluster),
+		Namespace: getNamespaceFromProxmoxLxcCluster(proxmoxCluster),
 		Name:      proxmoxCluster.Spec.CredentialsRef.Name,
 	}
 	if err := r.Client.Get(ctx, secretKey, secret); err != nil {
@@ -358,16 +358,16 @@ func (r *ProxmoxClusterReconciler) reconcileDeleteCredentialsSecret(ctx context.
 
 	ownerRef := metav1.OwnerReference{
 		APIVersion: infrav1.GroupVersion.String(),
-		Kind:       "ProxmoxCluster",
+		Kind:       "ProxmoxLxcCluster",
 		Name:       proxmoxCluster.Name,
 		UID:        proxmoxCluster.UID,
 	}
 
 	if len(secret.GetOwnerReferences()) > 1 {
-		// Remove the ProxmoxCluster from the OwnerRef.
+		// Remove the ProxmoxLxcCluster from the OwnerRef.
 		secret.SetOwnerReferences(clusterutil.RemoveOwnerRef(secret.GetOwnerReferences(), ownerRef))
 	} else if clusterutil.HasOwnerRef(secret.GetOwnerReferences(), ownerRef) && ctrlutil.ContainsFinalizer(secret, infrav1.SecretFinalizer) {
-		// There is only one OwnerRef, the current ProxmoxCluster. Remove the Finalizer (if present).
+		// There is only one OwnerRef, the current ProxmoxLxcCluster. Remove the Finalizer (if present).
 		logger.Info(fmt.Sprintf("Removing finalizer %s", infrav1.SecretFinalizer), "Secret", klog.KObj(secret))
 		ctrlutil.RemoveFinalizer(secret, infrav1.SecretFinalizer)
 	}
@@ -375,11 +375,11 @@ func (r *ProxmoxClusterReconciler) reconcileDeleteCredentialsSecret(ctx context.
 	return helper.Patch(ctx, secret)
 }
 
-func hasCredentialsRef(proxmoxCluster *infrav1.ProxmoxCluster) bool {
+func hasCredentialsRef(proxmoxCluster *infrav1.ProxmoxLxcCluster) bool {
 	return proxmoxCluster != nil && proxmoxCluster.Spec.CredentialsRef != nil
 }
 
-func getNamespaceFromProxmoxCluster(proxmoxCluster *infrav1.ProxmoxCluster) string {
+func getNamespaceFromProxmoxLxcCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster) string {
 	namespace := proxmoxCluster.Spec.CredentialsRef.Namespace
 	if len(namespace) == 0 {
 		namespace = proxmoxCluster.GetNamespace()

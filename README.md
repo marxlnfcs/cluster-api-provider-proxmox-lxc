@@ -6,7 +6,7 @@
 
 CAPLXC is a Cluster API infrastructure provider forked from CAPMOX. It provisions unprivileged Proxmox LXC containers, bootstraps Kubernetes through cloud-init, and cleans up containers when their Cluster API Machines are deleted.
 
-The provider uses the name `proxmox-lxc`, namespace `caplxc-system`, and API version `infrastructure.caplxc.cluster.x-k8s.io/v1alpha1`. It targets the Cluster API `v1beta2` contract. The source and tooling pin Cluster API `v1.12.11`, and the Operator example targets `v0.30.1`.
+The provider uses the name `proxmox-lxc` and namespace `caplxc-system`. It serves `ProxmoxLxcCluster`, `ProxmoxLxcMachine`, and their template kinds under `infrastructure.cluster.x-k8s.io/v1alpha1`. It targets the Cluster API `v1beta2` contract. The source and tooling pin Cluster API `v1.12.11`, and the Operator example targets `v0.30.1`.
 
 - [Install, upgrade or remove the provider](docs/installation.md)
 - [Build, test and develop locally](docs/Development.md)

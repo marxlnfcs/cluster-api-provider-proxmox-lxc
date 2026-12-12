@@ -52,7 +52,7 @@ var _ = Describe("Controller Test", func() {
 	g := NewWithT(GinkgoT())
 
 	BeforeEach(func() {
-		gvk := infrav1.GroupVersion.WithKind(reflect.TypeFor[infrav1.ProxmoxCluster]().Name())
+		gvk := infrav1.GroupVersion.WithKind(reflect.TypeFor[infrav1.ProxmoxLxcCluster]().Name())
 
 		cl := &clusterv1.Cluster{
 			ObjectMeta: metav1.ObjectMeta{
@@ -89,7 +89,7 @@ var _ = Describe("Controller Test", func() {
 	})
 
 	It("marks a DHCPv4 and SLAAC cluster provisioned without creating IP pools", func() {
-		cl := buildProxmoxCluster(clusterName)
+		cl := buildProxmoxLxcCluster(clusterName)
 		cl.Spec.IPv4Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeDHCP}
 		cl.Spec.IPv6Config = &infrav1.IPConfigSpec{Mode: infrav1.IPAddressModeSLAAC}
 		g.Expect(k8sClient.Create(testEnv.GetContext(), &cl)).NotTo(HaveOccurred())
@@ -97,7 +97,7 @@ var _ = Describe("Controller Test", func() {
 
 		// The controller initializes Provisioned during reconcileNormal.
 		g.Eventually(func(g Gomega) {
-			var res infrav1.ProxmoxCluster
+			var res infrav1.ProxmoxLxcCluster
 			g.Expect(k8sClient.Get(testEnv.GetContext(), client.ObjectKeyFromObject(&cl), &res)).To(Succeed())
 			g.Expect(res.Status.Initialization.Provisioned).To(HaveValue(BeTrue()))
 			g.Expect(res.Status.InClusterIPPoolRef).To(BeEmpty())
@@ -108,7 +108,7 @@ var _ = Describe("Controller Test", func() {
 
 	Context("IPAM tests", func() {
 		It("Should successfully create IPAM related resources", func() {
-			cl := buildProxmoxCluster(clusterName)
+			cl := buildProxmoxLxcCluster(clusterName)
 			g.Expect(k8sClient.Create(testEnv.GetContext(), &cl)).NotTo(HaveOccurred())
 
 			helper := ipam.NewHelper(k8sClient, &cl)
@@ -135,7 +135,7 @@ var _ = Describe("Controller Test", func() {
 				Should(Succeed())
 		})
 		It("Should successfully create IPAM IPv6 related resources", func() {
-			cl := buildProxmoxCluster(clusterName)
+			cl := buildProxmoxLxcCluster(clusterName)
 			cl.Spec.IPv6Config = &infrav1.IPConfigSpec{
 				Mode:      infrav1.IPAddressModeIPAM,
 				Addresses: []string{"2001:db8::/64"},
@@ -168,7 +168,7 @@ var _ = Describe("Controller Test", func() {
 				Should(Succeed())
 		})
 		It("Should successfully assign ControlPlaneEndpoint", func() {
-			cl := buildProxmoxCluster(clusterName)
+			cl := buildProxmoxLxcCluster(clusterName)
 
 			g.Expect(k8sClient.Create(testEnv.GetContext(), &cl)).NotTo(HaveOccurred())
 			helper := ipam.NewHelper(k8sClient, &cl)
@@ -223,23 +223,23 @@ var _ = Describe("Controller Test", func() {
 })
 
 var _ = Describe("External Credentials Tests", func() {
-	Context("Reconcile an ProxmoxCluster", func() {
+	Context("Reconcile an ProxmoxLxcCluster", func() {
 		It("create and destroy a cluster", func() {
 			secret := createSecret()
-			proxmoxCluster := createProxmoxCluster()
-			setCredentialsRefOnProxmoxCluster(proxmoxCluster, secret)
+			proxmoxCluster := createProxmoxLxcCluster()
+			setCredentialsRefOnProxmoxLxcCluster(proxmoxCluster, secret)
 			capiCluster := createOwnerCluster(proxmoxCluster)
 			proxmoxCluster = refreshCluster(proxmoxCluster)
-			setCapiClusterOwnerRefOnProxmoxCluster(proxmoxCluster, capiCluster)
+			setCapiClusterOwnerRefOnProxmoxLxcCluster(proxmoxCluster, capiCluster)
 
-			assertProxmoxClusterHasFinalizer(proxmoxCluster, infrav1.ClusterFinalizer)
+			assertProxmoxLxcClusterHasFinalizer(proxmoxCluster, infrav1.ClusterFinalizer)
 			assertSecretHasNumberOfOwnerRefs(secret, 1)
 			assertSecretHasOwnerRef(secret, proxmoxCluster.Name)
 			assertSecretHasFinalizer(secret, infrav1.SecretFinalizer)
-			assertProxmoxClusterIsReady(proxmoxCluster)
+			assertProxmoxLxcClusterIsReady(proxmoxCluster)
 
 			deleteCapiCluster(capiCluster)
-			deleteProxmoxCluster(proxmoxCluster)
+			deleteProxmoxLxcCluster(proxmoxCluster)
 
 			assertSecretHasOwnerRef(secret, proxmoxCluster.Name)
 			assertSecretHasFinalizer(secret, infrav1.SecretFinalizer)
@@ -252,22 +252,22 @@ var _ = Describe("External Credentials Tests", func() {
 			setRandomOwnerRefOnSecret(secret, "another-cluster")
 
 			//  First cluster
-			proxmoxCluster1 := createProxmoxCluster()
-			setCredentialsRefOnProxmoxCluster(proxmoxCluster1, secret)
+			proxmoxCluster1 := createProxmoxLxcCluster()
+			setCredentialsRefOnProxmoxLxcCluster(proxmoxCluster1, secret)
 			capiCluster1 := createOwnerCluster(proxmoxCluster1)
 			proxmoxCluster1 = refreshCluster(proxmoxCluster1)
-			setCapiClusterOwnerRefOnProxmoxCluster(proxmoxCluster1, capiCluster1)
-			assertProxmoxClusterIsReady(proxmoxCluster1)
-			assertProxmoxClusterHasFinalizer(proxmoxCluster1, infrav1.ClusterFinalizer)
+			setCapiClusterOwnerRefOnProxmoxLxcCluster(proxmoxCluster1, capiCluster1)
+			assertProxmoxLxcClusterIsReady(proxmoxCluster1)
+			assertProxmoxLxcClusterHasFinalizer(proxmoxCluster1, infrav1.ClusterFinalizer)
 
 			//  Second cluster
-			proxmoxCluster2 := createProxmoxCluster()
-			setCredentialsRefOnProxmoxCluster(proxmoxCluster2, secret)
+			proxmoxCluster2 := createProxmoxLxcCluster()
+			setCredentialsRefOnProxmoxLxcCluster(proxmoxCluster2, secret)
 			capiCluster2 := createOwnerCluster(proxmoxCluster2)
 			proxmoxCluster2 = refreshCluster(proxmoxCluster2)
-			setCapiClusterOwnerRefOnProxmoxCluster(proxmoxCluster2, capiCluster2)
-			assertProxmoxClusterIsReady(proxmoxCluster2)
-			assertProxmoxClusterHasFinalizer(proxmoxCluster2, infrav1.ClusterFinalizer)
+			setCapiClusterOwnerRefOnProxmoxLxcCluster(proxmoxCluster2, capiCluster2)
+			assertProxmoxLxcClusterIsReady(proxmoxCluster2)
+			assertProxmoxLxcClusterHasFinalizer(proxmoxCluster2, infrav1.ClusterFinalizer)
 
 			// Check owner references
 			assertSecretHasNumberOfOwnerRefs(secret, 3)
@@ -278,7 +278,7 @@ var _ = Describe("External Credentials Tests", func() {
 
 			// Delete second cluster
 			deleteCapiCluster(capiCluster2)
-			deleteProxmoxCluster(proxmoxCluster2)
+			deleteProxmoxLxcCluster(proxmoxCluster2)
 
 			// Check owner references
 			assertSecretHasNumberOfOwnerRefs(secret, 2)
@@ -288,7 +288,7 @@ var _ = Describe("External Credentials Tests", func() {
 
 			// Delete first cluster
 			deleteCapiCluster(capiCluster1)
-			deleteProxmoxCluster(proxmoxCluster1)
+			deleteProxmoxLxcCluster(proxmoxCluster1)
 
 			// Check owner references
 			assertSecretHasNumberOfOwnerRefs(secret, 1)
@@ -299,38 +299,38 @@ var _ = Describe("External Credentials Tests", func() {
 		})
 	})
 
-	It("should remove ProxmoxCluster finalizer if the secret does not exist", func() {
-		proxmoxCluster := createProxmoxCluster()
-		setRandomCredentialsRefOnProxmoxCluster(proxmoxCluster)
+	It("should remove ProxmoxLxcCluster finalizer if the secret does not exist", func() {
+		proxmoxCluster := createProxmoxLxcCluster()
+		setRandomCredentialsRefOnProxmoxLxcCluster(proxmoxCluster)
 
 		capiCluster := createOwnerCluster(proxmoxCluster)
 		proxmoxCluster = refreshCluster(proxmoxCluster)
-		setCapiClusterOwnerRefOnProxmoxCluster(proxmoxCluster, capiCluster)
+		setCapiClusterOwnerRefOnProxmoxLxcCluster(proxmoxCluster, capiCluster)
 
-		assertProxmoxClusterIsNotReady(proxmoxCluster)
-		assertProxmoxClusterHasFinalizer(proxmoxCluster, infrav1.ClusterFinalizer)
+		assertProxmoxLxcClusterIsNotReady(proxmoxCluster)
+		assertProxmoxLxcClusterHasFinalizer(proxmoxCluster, infrav1.ClusterFinalizer)
 
-		By("deleting the proxmoxcluster while the secret is gone")
+		By("deleting the proxmoxlxccluster while the secret is gone")
 		deleteCapiCluster(capiCluster)
-		deleteProxmoxCluster(proxmoxCluster)
-		assertProxmoxClusterIsDeleted(proxmoxCluster)
+		deleteProxmoxLxcCluster(proxmoxCluster)
+		assertProxmoxLxcClusterIsDeleted(proxmoxCluster)
 	})
 })
 
-func cleanupResources(ctx context.Context, g Gomega, cl infrav1.ProxmoxCluster) {
+func cleanupResources(ctx context.Context, g Gomega, cl infrav1.ProxmoxLxcCluster) {
 	g.Expect(k8sClient.Delete(context.Background(), &clusterv1.Cluster{ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: testNS}})).To(Succeed())
 	g.Expect(k8sClient.Delete(ctx, &cl)).To(Succeed())
 	g.Expect(k8sClient.DeleteAllOf(ctx, &ipamicv1.InClusterIPPool{}, client.InNamespace(testNS))).To(Succeed())
 	g.Eventually(func(g Gomega) {
-		err := k8sClient.Get(ctx, client.ObjectKey{Name: cl.GetName(), Namespace: cl.GetNamespace()}, &infrav1.ProxmoxCluster{})
+		err := k8sClient.Get(ctx, client.ObjectKey{Name: cl.GetName(), Namespace: cl.GetNamespace()}, &infrav1.ProxmoxLxcCluster{})
 		g.Expect(apierrors.IsNotFound(err)).To(BeTrue())
 	}).WithTimeout(time.Second * 10).
 		WithPolling(time.Second).
 		Should(Succeed())
 }
 
-func buildProxmoxCluster(name string) infrav1.ProxmoxCluster {
-	cl := infrav1.ProxmoxCluster{
+func buildProxmoxLxcCluster(name string) infrav1.ProxmoxLxcCluster {
+	cl := infrav1.ProxmoxLxcCluster{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      name,
 			Namespace: testNS,
@@ -343,7 +343,7 @@ func buildProxmoxCluster(name string) infrav1.ProxmoxCluster {
 				},
 			},
 		},
-		Spec: infrav1.ProxmoxClusterSpec{
+		Spec: infrav1.ProxmoxLxcClusterSpec{
 			ControlPlaneEndpoint: infrav1.APIEndpoint{
 				Host: "10.10.10.11",
 				Port: 6443,
@@ -366,7 +366,7 @@ func buildProxmoxCluster(name string) infrav1.ProxmoxCluster {
 
 func assertClusterIsReady(ctx context.Context, g Gomega, clusterName string) {
 	g.Eventually(func(g Gomega) {
-		var res infrav1.ProxmoxCluster
+		var res infrav1.ProxmoxLxcCluster
 		g.Expect(k8sClient.Get(ctx, client.ObjectKey{
 			Namespace: testNS,
 			Name:      clusterName,
@@ -420,13 +420,13 @@ func createSecret() *corev1.Secret {
 	return secret
 }
 
-func createProxmoxCluster() *infrav1.ProxmoxCluster {
-	proxmoxCluster := &infrav1.ProxmoxCluster{
+func createProxmoxLxcCluster() *infrav1.ProxmoxLxcCluster {
+	proxmoxCluster := &infrav1.ProxmoxLxcCluster{
 		ObjectMeta: metav1.ObjectMeta{
 			GenerateName: "proxmox-test-",
 			Namespace:    "default",
 		},
-		Spec: infrav1.ProxmoxClusterSpec{
+		Spec: infrav1.ProxmoxLxcClusterSpec{
 			IPv4Config: &infrav1.IPConfigSpec{
 				Addresses: []string{
 					"10.10.10.2-10.10.10.10",
@@ -443,7 +443,7 @@ func createProxmoxCluster() *infrav1.ProxmoxCluster {
 	return proxmoxCluster
 }
 
-func setCredentialsRefOnProxmoxCluster(proxmoxCluster *infrav1.ProxmoxCluster, secret *corev1.Secret) {
+func setCredentialsRefOnProxmoxLxcCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster, secret *corev1.Secret) {
 	Eventually(func() error {
 		ph, err := patch.NewHelper(proxmoxCluster, testEnv)
 		Expect(err).ShouldNot(HaveOccurred())
@@ -457,7 +457,7 @@ func setCredentialsRefOnProxmoxCluster(proxmoxCluster *infrav1.ProxmoxCluster, s
 		Should(Succeed())
 }
 
-func setRandomCredentialsRefOnProxmoxCluster(proxmoxCluster *infrav1.ProxmoxCluster) {
+func setRandomCredentialsRefOnProxmoxLxcCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster) {
 	Eventually(func() error {
 		ph, err := patch.NewHelper(proxmoxCluster, testEnv)
 		Expect(err).ShouldNot(HaveOccurred())
@@ -471,7 +471,7 @@ func setRandomCredentialsRefOnProxmoxCluster(proxmoxCluster *infrav1.ProxmoxClus
 		Should(Succeed())
 }
 
-func createOwnerCluster(proxmoxCluster *infrav1.ProxmoxCluster) *clusterv1.Cluster {
+func createOwnerCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster) *clusterv1.Cluster {
 	capiCluster := &clusterv1.Cluster{
 		ObjectMeta: metav1.ObjectMeta{
 			GenerateName: "test-",
@@ -480,7 +480,7 @@ func createOwnerCluster(proxmoxCluster *infrav1.ProxmoxCluster) *clusterv1.Clust
 		Spec: clusterv1.ClusterSpec{
 			InfrastructureRef: clusterv1.ContractVersionedObjectReference{
 				APIGroup: infrav1.GroupVersion.Group,
-				Kind:     "ProxmoxCluster",
+				Kind:     "ProxmoxLxcCluster",
 				Name:     proxmoxCluster.Name,
 			},
 		},
@@ -490,7 +490,7 @@ func createOwnerCluster(proxmoxCluster *infrav1.ProxmoxCluster) *clusterv1.Clust
 	return capiCluster
 }
 
-func setCapiClusterOwnerRefOnProxmoxCluster(proxmoxCluster *infrav1.ProxmoxCluster, capiCluster *clusterv1.Cluster) {
+func setCapiClusterOwnerRefOnProxmoxLxcCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster, capiCluster *clusterv1.Cluster) {
 	Eventually(func() error {
 		ph, err := patch.NewHelper(proxmoxCluster, testEnv)
 		Expect(err).ShouldNot(HaveOccurred())
@@ -513,7 +513,7 @@ func setRandomOwnerRefOnSecret(secret *corev1.Secret, ownerRef string) {
 		secret.ObjectMeta.OwnerReferences = []metav1.OwnerReference{
 			{
 				APIVersion: infrav1.GroupVersion.String(),
-				Kind:       "ProxmoxCluster",
+				Kind:       "ProxmoxLxcCluster",
 				Name:       ownerRef,
 				UID:        (types.UID)(util.RandomString(6)),
 			},
@@ -524,13 +524,13 @@ func setRandomOwnerRefOnSecret(secret *corev1.Secret, ownerRef string) {
 		Should(Succeed())
 }
 
-func refreshCluster(proxmoxCluster *infrav1.ProxmoxCluster) *infrav1.ProxmoxCluster {
+func refreshCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster) *infrav1.ProxmoxLxcCluster {
 	key := client.ObjectKey{Namespace: proxmoxCluster.Namespace, Name: proxmoxCluster.Name}
 	Expect(k8sClient.Get(testEnv.GetContext(), key, proxmoxCluster)).To(Succeed())
 	return proxmoxCluster
 }
 
-func deleteProxmoxCluster(proxmoxCluster *infrav1.ProxmoxCluster) {
+func deleteProxmoxLxcCluster(proxmoxCluster *infrav1.ProxmoxLxcCluster) {
 	Eventually(func() bool {
 		err := testEnv.Delete(testEnv.GetContext(), proxmoxCluster)
 		return err == nil
@@ -548,7 +548,7 @@ func deleteCapiCluster(cluster *clusterv1.Cluster) {
 		Should(BeTrue())
 }
 
-func assertProxmoxClusterHasFinalizer(proxmoxCluster *infrav1.ProxmoxCluster, finalizer string) {
+func assertProxmoxLxcClusterHasFinalizer(proxmoxCluster *infrav1.ProxmoxLxcCluster, finalizer string) {
 	key := client.ObjectKey{Namespace: proxmoxCluster.Namespace, Name: proxmoxCluster.Name}
 	Eventually(func() bool {
 		if err := testEnv.Get(testEnv.GetContext(), key, proxmoxCluster); err != nil {
@@ -601,31 +601,31 @@ func assertSecretHasNumberOfOwnerRefs(secret *corev1.Secret, nrOfOwnerRefs int) 
 		Should(BeTrue())
 }
 
-func assertProxmoxClusterIsReady(proxmoxCluster *infrav1.ProxmoxCluster) {
+func assertProxmoxLxcClusterIsReady(proxmoxCluster *infrav1.ProxmoxLxcCluster) {
 	key := client.ObjectKey{Namespace: proxmoxCluster.Namespace, Name: proxmoxCluster.Name}
 	Eventually(func() bool {
 		if err := testEnv.Get(testEnv.GetContext(), key, proxmoxCluster); err != nil {
 			return false
 		}
-		return conditions.IsTrue(proxmoxCluster, infrav1.ProxmoxClusterProxmoxAvailableCondition)
+		return conditions.IsTrue(proxmoxCluster, infrav1.ProxmoxLxcClusterProxmoxAvailableCondition)
 	}).WithTimeout(time.Second * 10).
 		WithPolling(time.Second).
 		Should(BeTrue())
 }
 
-func assertProxmoxClusterIsNotReady(proxmoxCluster *infrav1.ProxmoxCluster) {
+func assertProxmoxLxcClusterIsNotReady(proxmoxCluster *infrav1.ProxmoxLxcCluster) {
 	key := client.ObjectKey{Namespace: proxmoxCluster.Namespace, Name: proxmoxCluster.Name}
 	Eventually(func() bool {
 		if err := testEnv.Get(testEnv.GetContext(), key, proxmoxCluster); err != nil {
 			return false
 		}
-		return conditions.IsFalse(proxmoxCluster, infrav1.ProxmoxClusterProxmoxAvailableCondition)
+		return conditions.IsFalse(proxmoxCluster, infrav1.ProxmoxLxcClusterProxmoxAvailableCondition)
 	}).WithTimeout(time.Second * 10).
 		WithPolling(time.Second).
 		Should(BeTrue())
 }
 
-func assertProxmoxClusterIsDeleted(proxmoxCluster *infrav1.ProxmoxCluster) {
+func assertProxmoxLxcClusterIsDeleted(proxmoxCluster *infrav1.ProxmoxLxcCluster) {
 	key := client.ObjectKey{Namespace: proxmoxCluster.Namespace, Name: proxmoxCluster.Name}
 	Eventually(func() bool {
 		err := testEnv.Get(testEnv.GetContext(), key, proxmoxCluster)

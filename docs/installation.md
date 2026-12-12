@@ -73,4 +73,8 @@ For an upgrade, update the tag in `spec.version` and `spec.fetchConfig.url`, rea
 
 ## Coexistence with CAPMOX
 
-CAPLXC uses its own CRD group, webhook service and configuration names, controller namespace, RBAC and leader-election identity. Point each workload's infrastructure references at the API group of the provider managing it. Use distinct workload names, guest identifiers and IP allocations when both installations share Proxmox infrastructure. Verify both deployments, CRDs, and webhook paths on a test management cluster before adopting the setup.
+CAPLXC uses its own `ProxmoxLxc…` kinds in the standard `infrastructure.cluster.x-k8s.io` API group. It has a separate webhook service and configuration, controller namespace, RBAC and leader-election identity. Point workload infrastructure references to the kinds served by their provider. Use distinct workload names, guest identifiers and IP allocations when both installations share Proxmox infrastructure.
+
+## Earlier builds of v0.0.1
+
+Earlier builds served `ProxmoxCluster`, `ProxmoxMachine`, and their templates under `infrastructure.caplxc.cluster.x-k8s.io`. To switch a test cluster to the new API, delete the old workload with the earlier controller running and wait for its Machines and containers to be removed. Refresh the provider CRDs and controller image, then recreate the workload with manifests that use the `ProxmoxLxc…` kinds. If the Operator still has the previous `v0.0.1` cached, refresh its provider manifests and update any pinned image digest.

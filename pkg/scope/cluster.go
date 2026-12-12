@@ -46,13 +46,13 @@ import (
 
 // ClusterScopeParams defines the input parameters used to create a new Scope.
 type ClusterScopeParams struct {
-	Client         client.Client
-	Logger         *logr.Logger
-	Cluster        *clusterv1.Cluster
-	ProxmoxCluster *infrav1.ProxmoxCluster
-	ProxmoxClient  capmox.Client
-	ControllerName string
-	IPAMHelper     *ipam.Helper
+	Client            client.Client
+	Logger            *logr.Logger
+	Cluster           *clusterv1.Cluster
+	ProxmoxLxcCluster *infrav1.ProxmoxLxcCluster
+	ProxmoxClient     capmox.Client
+	ControllerName    string
+	IPAMHelper        *ipam.Helper
 }
 
 // ClusterScope defines the basic context for an actuator to operate upon.
@@ -61,8 +61,8 @@ type ClusterScope struct {
 	client      client.Client
 	patchHelper *patch.Helper
 
-	Cluster        *clusterv1.Cluster
-	ProxmoxCluster *infrav1.ProxmoxCluster
+	Cluster           *clusterv1.Cluster
+	ProxmoxLxcCluster *infrav1.ProxmoxLxcCluster
 
 	ProxmoxClient  capmox.Client
 	controllerName string
@@ -79,8 +79,8 @@ func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 	if params.Cluster == nil {
 		return nil, errors.New("Cluster is required when creating a ClusterScope")
 	}
-	if params.ProxmoxCluster == nil {
-		return nil, errors.New("ProxmoxCluster is required when creating a ClusterScope")
+	if params.ProxmoxLxcCluster == nil {
+		return nil, errors.New("ProxmoxLxcCluster is required when creating a ClusterScope")
 	}
 	if params.IPAMHelper == nil {
 		return nil, errors.New("IPAMHelper is required when creating a ClusterScope")
@@ -91,16 +91,16 @@ func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 	}
 
 	clusterScope := &ClusterScope{
-		Logger:         params.Logger,
-		client:         params.Client,
-		Cluster:        params.Cluster,
-		ProxmoxCluster: params.ProxmoxCluster,
-		controllerName: params.ControllerName,
-		ProxmoxClient:  params.ProxmoxClient,
-		IPAMHelper:     params.IPAMHelper,
+		Logger:            params.Logger,
+		client:            params.Client,
+		Cluster:           params.Cluster,
+		ProxmoxLxcCluster: params.ProxmoxLxcCluster,
+		controllerName:    params.ControllerName,
+		ProxmoxClient:     params.ProxmoxClient,
+		IPAMHelper:        params.IPAMHelper,
 	}
 
-	helper, err := patch.NewHelper(params.ProxmoxCluster, params.Client)
+	helper, err := patch.NewHelper(params.ProxmoxLxcCluster, params.Client)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to init patch helper")
 	}
@@ -108,21 +108,21 @@ func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 	clusterScope.patchHelper = helper
 
 	if clusterScope.ProxmoxClient == nil {
-		if clusterScope.ProxmoxCluster.Spec.CredentialsRef == nil {
+		if clusterScope.ProxmoxLxcCluster.Spec.CredentialsRef == nil {
 			// Fail the cluster if no credentials found.
-			conditions.Set(clusterScope.ProxmoxCluster, metav1.Condition{
-				Type:    infrav1.ProxmoxClusterProxmoxAvailableCondition,
+			conditions.Set(clusterScope.ProxmoxLxcCluster, metav1.Condition{
+				Type:    infrav1.ProxmoxLxcClusterProxmoxAvailableCondition,
 				Status:  metav1.ConditionFalse,
-				Reason:  infrav1.ProxmoxClusterProxmoxAvailableCredentialsNotFoundReason,
-				Message: "No credentials found, ProxmoxCluster missing credentialsRef",
+				Reason:  infrav1.ProxmoxLxcClusterProxmoxAvailableCredentialsNotFoundReason,
+				Message: "No credentials found, ProxmoxLxcCluster missing credentialsRef",
 			})
 
 			if err = clusterScope.Close(); err != nil {
 				return nil, err
 			}
-			return nil, errors.New("No credentials found, ProxmoxCluster missing credentialsRef")
+			return nil, errors.New("No credentials found, ProxmoxLxcCluster missing credentialsRef")
 		}
-		// using proxmoxcluster.spec.credentialsRef
+		// using proxmoxlxccluster.spec.credentialsRef
 		pmoxClient, err := clusterScope.setupProxmoxClient(context.TODO())
 		if err != nil {
 			return nil, errors.Wrap(err, "Unable to initialize ProxmoxClient")
@@ -136,20 +136,20 @@ func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 func (s *ClusterScope) setupProxmoxClient(ctx context.Context) (capmox.Client, error) {
 	// get the credentials secret
 	secret := corev1.Secret{}
-	namespace := s.ProxmoxCluster.Spec.CredentialsRef.Namespace
+	namespace := s.ProxmoxLxcCluster.Spec.CredentialsRef.Namespace
 	if len(namespace) == 0 {
-		namespace = s.ProxmoxCluster.GetNamespace()
+		namespace = s.ProxmoxLxcCluster.GetNamespace()
 	}
 	err := s.client.Get(ctx, client.ObjectKey{
 		Namespace: namespace,
-		Name:      s.ProxmoxCluster.Spec.CredentialsRef.Name,
+		Name:      s.ProxmoxLxcCluster.Spec.CredentialsRef.Name,
 	}, &secret)
 	if err != nil {
 		if apierrors.IsNotFound(err) {
-			conditions.Set(s.ProxmoxCluster, metav1.Condition{
-				Type:    infrav1.ProxmoxClusterProxmoxAvailableCondition,
+			conditions.Set(s.ProxmoxLxcCluster, metav1.Condition{
+				Type:    infrav1.ProxmoxLxcClusterProxmoxAvailableCondition,
 				Status:  metav1.ConditionFalse,
-				Reason:  infrav1.ProxmoxClusterProxmoxAvailableCredentialsNotFoundReason,
+				Reason:  infrav1.ProxmoxLxcClusterProxmoxAvailableCredentialsNotFoundReason,
 				Message: "credentials secret not found",
 			})
 		}
@@ -199,7 +199,7 @@ func (s *ClusterScope) Namespace() string {
 
 // InfraClusterName returns the name of the Proxmox cluster.
 func (s *ClusterScope) InfraClusterName() string {
-	return s.ProxmoxCluster.Name
+	return s.ProxmoxLxcCluster.Name
 }
 
 // KubernetesClusterName is the name of the Kubernetes cluster. For the cluster
@@ -211,20 +211,20 @@ func (s *ClusterScope) KubernetesClusterName() string {
 // PatchObject persists the cluster configuration and status.
 func (s *ClusterScope) PatchObject() error {
 	// always update the readyCondition.
-	_ = conditions.SetSummaryCondition(s.ProxmoxCluster, s.ProxmoxCluster, "Ready",
-		conditions.ForConditionTypes{infrav1.ProxmoxClusterProxmoxAvailableCondition},
+	_ = conditions.SetSummaryCondition(s.ProxmoxLxcCluster, s.ProxmoxLxcCluster, "Ready",
+		conditions.ForConditionTypes{infrav1.ProxmoxLxcClusterProxmoxAvailableCondition},
 	)
 
-	return s.patchHelper.Patch(context.TODO(), s.ProxmoxCluster,
+	return s.patchHelper.Patch(context.TODO(), s.ProxmoxLxcCluster,
 		patch.WithOwnedConditions{Conditions: []string{
 			"Ready",
-			infrav1.ProxmoxClusterProxmoxAvailableCondition,
+			infrav1.ProxmoxLxcClusterProxmoxAvailableCondition,
 		}})
 }
 
-// ListProxmoxMachinesForCluster returns all the ProxmoxMachines that belong to this cluster.
-func (s *ClusterScope) ListProxmoxMachinesForCluster(ctx context.Context) ([]infrav1.ProxmoxMachine, error) {
-	var machineList infrav1.ProxmoxMachineList
+// ListProxmoxLxcMachinesForCluster returns all the ProxmoxLxcMachines that belong to this cluster.
+func (s *ClusterScope) ListProxmoxLxcMachinesForCluster(ctx context.Context) ([]infrav1.ProxmoxLxcMachine, error) {
+	var machineList infrav1.ProxmoxLxcMachineList
 
 	err := s.client.List(ctx, &machineList, client.InNamespace(s.Namespace()), client.MatchingLabels{
 		clusterv1.ClusterNameLabel: s.Name(),
@@ -241,7 +241,7 @@ func (s *ClusterScope) Close() error {
 	return s.PatchObject()
 }
 
-// SetReady sets the ProxmoxCluster as provisioned.
+// SetReady sets the ProxmoxLxcCluster as provisioned.
 func (s *ClusterScope) SetReady() {
-	s.ProxmoxCluster.Status.Initialization.Provisioned = new(true)
+	s.ProxmoxLxcCluster.Status.Initialization.Provisioned = new(true)
 }

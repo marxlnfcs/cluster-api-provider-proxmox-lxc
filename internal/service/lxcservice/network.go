@@ -26,7 +26,7 @@ var nodeOrBridge = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]*$`)
 const vipNetworkDevice infrav1.NetName = "net1"
 
 // ValidateSpec checks the subset of the machine API supported by LXC.
-func ValidateSpec(spec *infrav1.ProxmoxMachineSpec) error {
+func ValidateSpec(spec *infrav1.ProxmoxLxcMachineSpec) error {
 	if spec.LXC == nil || spec.LXC.BootstrapSSHSecretRef == "" {
 		return errors.New("spec.lxc.bootstrapSSHSecretRef is required for LXC provisioning")
 	}
@@ -83,8 +83,8 @@ type addressSettings struct {
 }
 
 func machineAddressSettings(m *scope.MachineScope) addressSettings {
-	spec := &m.ProxmoxMachine.Spec
-	cluster := &m.InfraCluster.ProxmoxCluster.Spec
+	spec := &m.ProxmoxLxcMachine.Spec
+	cluster := &m.InfraCluster.ProxmoxLxcCluster.Spec
 	v4, v6 := cluster.IPv4Config, cluster.IPv6Config
 	zone := ptr.Deref(spec.Network.Zone, "default")
 	if zone != "default" {
@@ -130,7 +130,7 @@ func addressMode(config *infrav1.IPConfigSpec, legacyDHCP bool) infrav1.IPAddres
 }
 
 func containerOptions(ctx context.Context, m *scope.MachineScope, container *pve.Container, settings addressSettings) (map[string]any, bool, error) {
-	spec := &m.ProxmoxMachine.Spec
+	spec := &m.ProxmoxLxcMachine.Spec
 	device := *networkDevice(spec.Network, infrav1.DefaultNetworkDevice)
 	addresses, ready, err := resolveAddresses(ctx, m, device, settings)
 	if err != nil || !ready {
@@ -164,7 +164,7 @@ func containerOptions(ctx context.Context, m *scope.MachineScope, container *pve
 	}
 	dns := device.DNSServers
 	if len(dns) == 0 {
-		dns = m.InfraCluster.ProxmoxCluster.Spec.DNSServers
+		dns = m.InfraCluster.ProxmoxLxcCluster.Spec.DNSServers
 	}
 	if len(dns) > 0 {
 		options["nameserver"] = strings.Join(dns, " ")
@@ -175,7 +175,7 @@ func containerOptions(ctx context.Context, m *scope.MachineScope, container *pve
 func resolveAddresses(ctx context.Context, m *scope.MachineScope, device infrav1.NetworkDevice, settings addressSettings) ([]ipamv1.IPAddress, bool, error) {
 	pools := slices.Clone(device.IPPoolRef)
 	if settings.useIPv4Pool || settings.useIPv6Pool {
-		clusterPools, err := m.IPAMHelper.GetInClusterPools(ctx, m.ProxmoxMachine)
+		clusterPools, err := m.IPAMHelper.GetInClusterPools(ctx, m.ProxmoxLxcMachine)
 		if err != nil {
 			return nil, false, err
 		}
@@ -199,13 +199,13 @@ func resolveAddresses(ctx context.Context, m *scope.MachineScope, device infrav1
 				infrav1.ProxmoxPoolOffsetAnnotation: fmt.Sprint(i),
 			},
 		}
-		resolution, err := m.IPAMHelper.ResolveIPAddressClaim(ctx, m.ProxmoxMachine, claim)
+		resolution, err := m.IPAMHelper.ResolveIPAddressClaim(ctx, m.ProxmoxLxcMachine, claim)
 		if err != nil {
 			return nil, false, err
 		}
 		switch resolution.Status {
 		case ipam.ClaimMissing:
-			return nil, false, m.IPAMHelper.CreateIPAddressClaim(ctx, m.ProxmoxMachine, claim)
+			return nil, false, m.IPAMHelper.CreateIPAddressClaim(ctx, m.ProxmoxLxcMachine, claim)
 		case ipam.ClaimPending:
 			return nil, false, nil
 		case ipam.ClaimResolved:

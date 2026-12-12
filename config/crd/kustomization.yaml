@@ -1,8 +1,8 @@
 resources:
-- bases/infrastructure.caplxc.cluster.x-k8s.io_proxmoxclusters.yaml
-- bases/infrastructure.caplxc.cluster.x-k8s.io_proxmoxclustertemplates.yaml
-- bases/infrastructure.caplxc.cluster.x-k8s.io_proxmoxmachines.yaml
-- bases/infrastructure.caplxc.cluster.x-k8s.io_proxmoxmachinetemplates.yaml
+- bases/infrastructure.cluster.x-k8s.io_proxmoxlxcclusters.yaml
+- bases/infrastructure.cluster.x-k8s.io_proxmoxlxcclustertemplates.yaml
+- bases/infrastructure.cluster.x-k8s.io_proxmoxlxcmachines.yaml
+- bases/infrastructure.cluster.x-k8s.io_proxmoxlxcmachinetemplates.yaml
 #+kubebuilder:scaffold:crdkustomizeresource
 
 commonLabels:

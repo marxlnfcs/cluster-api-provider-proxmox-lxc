@@ -37,13 +37,13 @@ import (
 
 // MachineScopeParams defines the input parameters used to create a new MachineScope.
 type MachineScopeParams struct {
-	Client         client.Client
-	Logger         *logr.Logger
-	Cluster        *clusterv1.Cluster
-	Machine        *clusterv1.Machine
-	InfraCluster   *ClusterScope
-	ProxmoxMachine *infrav1.ProxmoxMachine
-	IPAMHelper     *ipam.Helper
+	Client            client.Client
+	Logger            *logr.Logger
+	Cluster           *clusterv1.Cluster
+	Machine           *clusterv1.Machine
+	InfraCluster      *ClusterScope
+	ProxmoxLxcMachine *infrav1.ProxmoxLxcMachine
+	IPAMHelper        *ipam.Helper
 	// APIReader reads from the API server instead of the cache. Defaults to Client.
 	APIReader client.Reader
 }
@@ -54,11 +54,11 @@ type MachineScope struct {
 	apiReader   client.Reader
 	patchHelper *patch.Helper
 
-	Cluster        *clusterv1.Cluster
-	Machine        *clusterv1.Machine
-	InfraCluster   *ClusterScope
-	ProxmoxMachine *infrav1.ProxmoxMachine
-	IPAMHelper     *ipam.Helper
+	Cluster           *clusterv1.Cluster
+	Machine           *clusterv1.Machine
+	InfraCluster      *ClusterScope
+	ProxmoxLxcMachine *infrav1.ProxmoxLxcMachine
+	IPAMHelper        *ipam.Helper
 }
 
 // NewMachineScope creates a new MachineScope from the supplied parameters.
@@ -73,11 +73,11 @@ func NewMachineScope(params MachineScopeParams) (*MachineScope, error) {
 	if params.Cluster == nil {
 		return nil, errors.New("Cluster is required when creating a MachineScope")
 	}
-	if params.ProxmoxMachine == nil {
-		return nil, errors.New("ProxmoxMachine is required when creating a MachineScope")
+	if params.ProxmoxLxcMachine == nil {
+		return nil, errors.New("ProxmoxLxcMachine is required when creating a MachineScope")
 	}
 	if params.InfraCluster == nil {
-		return nil, errors.New("ProxmoxCluster is required when creating a MachineScope")
+		return nil, errors.New("ProxmoxLxcCluster is required when creating a MachineScope")
 	}
 	if params.IPAMHelper == nil {
 		return nil, errors.New("IPAMHelper is required when creating a MachineScope")
@@ -91,7 +91,7 @@ func NewMachineScope(params MachineScopeParams) (*MachineScope, error) {
 		params.APIReader = params.Client
 	}
 
-	helper, err := patch.NewHelper(params.ProxmoxMachine, params.Client)
+	helper, err := patch.NewHelper(params.ProxmoxLxcMachine, params.Client)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to init patch helper")
 	}
@@ -100,22 +100,22 @@ func NewMachineScope(params MachineScopeParams) (*MachineScope, error) {
 		apiReader:   params.APIReader,
 		patchHelper: helper,
 
-		Cluster:        params.Cluster,
-		Machine:        params.Machine,
-		InfraCluster:   params.InfraCluster,
-		ProxmoxMachine: params.ProxmoxMachine,
-		IPAMHelper:     params.IPAMHelper,
+		Cluster:           params.Cluster,
+		Machine:           params.Machine,
+		InfraCluster:      params.InfraCluster,
+		ProxmoxLxcMachine: params.ProxmoxLxcMachine,
+		IPAMHelper:        params.IPAMHelper,
 	}, nil
 }
 
-// Name returns the ProxmoxMachine name.
+// Name returns the ProxmoxLxcMachine name.
 func (m *MachineScope) Name() string {
-	return m.ProxmoxMachine.Name
+	return m.ProxmoxLxcMachine.Name
 }
 
 // Namespace returns the namespace name.
 func (m *MachineScope) Namespace() string {
-	return m.ProxmoxMachine.Namespace
+	return m.ProxmoxLxcMachine.Namespace
 }
 
 // IsControlPlane returns true if the machine is a control plane.
@@ -131,55 +131,55 @@ func (m *MachineScope) Role() string {
 	return "node"
 }
 
-// GetProviderID returns the ProxmoxMachine providerID from the spec.
+// GetProviderID returns the ProxmoxLxcMachine providerID from the spec.
 func (m *MachineScope) GetProviderID() string {
-	return m.ProxmoxMachine.Spec.ProviderID
+	return m.ProxmoxLxcMachine.Spec.ProviderID
 }
 
-// SetProviderID sets the ProxmoxMachine providerID in spec.
+// SetProviderID sets the ProxmoxLxcMachine providerID in spec.
 func (m *MachineScope) SetProviderID(instanceID string) {
 	providerID := fmt.Sprintf("proxmox://%s", instanceID)
-	m.ProxmoxMachine.Spec.ProviderID = providerID
+	m.ProxmoxLxcMachine.Spec.ProviderID = providerID
 }
 
-// SetReady sets the ProxmoxMachine Ready Status.
+// SetReady sets the ProxmoxLxcMachine Ready Status.
 func (m *MachineScope) SetReady() {
-	m.ProxmoxMachine.Status.Initialization.Provisioned = new(true)
+	m.ProxmoxLxcMachine.Status.Initialization.Provisioned = new(true)
 }
 
-// SetNotReady sets the ProxmoxMachine Ready Status to false.
+// SetNotReady sets the ProxmoxLxcMachine Ready Status to false.
 func (m *MachineScope) SetNotReady() {
-	m.ProxmoxMachine.Status.Initialization.Provisioned = new(false)
+	m.ProxmoxLxcMachine.Status.Initialization.Provisioned = new(false)
 }
 
-// SetAnnotation sets a key value annotation on the ProxmoxMachine.
+// SetAnnotation sets a key value annotation on the ProxmoxLxcMachine.
 func (m *MachineScope) SetAnnotation(key, value string) {
-	if m.ProxmoxMachine.Annotations == nil {
-		m.ProxmoxMachine.Annotations = map[string]string{}
+	if m.ProxmoxLxcMachine.Annotations == nil {
+		m.ProxmoxLxcMachine.Annotations = map[string]string{}
 	}
-	m.ProxmoxMachine.Annotations[key] = value
+	m.ProxmoxLxcMachine.Annotations[key] = value
 }
 
 // PatchObject persists the machine spec and status.
 func (m *MachineScope) PatchObject() error {
 	// always update the readyCondition.
-	_ = conditions.SetSummaryCondition(m.ProxmoxMachine, m.ProxmoxMachine, "Ready",
-		conditions.ForConditionTypes{infrav1.ProxmoxMachineContainerProvisionedCondition},
+	_ = conditions.SetSummaryCondition(m.ProxmoxLxcMachine, m.ProxmoxLxcMachine, "Ready",
+		conditions.ForConditionTypes{infrav1.ProxmoxLxcMachineContainerProvisionedCondition},
 	)
 
-	// Patch the ProxmoxMachine resource.
+	// Patch the ProxmoxLxcMachine resource.
 	return m.patchHelper.Patch(
 		context.TODO(),
-		m.ProxmoxMachine,
+		m.ProxmoxLxcMachine,
 		patch.WithOwnedConditions{Conditions: []string{
 			"Ready",
-			infrav1.ProxmoxMachineContainerProvisionedCondition,
+			infrav1.ProxmoxLxcMachineContainerProvisionedCondition,
 		}})
 }
 
 // SetAddresses sets the addresses in the status.
 func (m *MachineScope) SetAddresses(addr []clusterv1.MachineAddress) {
-	m.ProxmoxMachine.Status.Addresses = addr
+	m.ProxmoxLxcMachine.Status.Addresses = addr
 }
 
 // Close the MachineScope by updating the machine spec, machine status.
@@ -193,7 +193,7 @@ func (m *MachineScope) GetBootstrapSecret(ctx context.Context, secret *corev1.Se
 		return errors.New("Machine has no bootstrap Secret reference")
 	}
 	secretKey := types.NamespacedName{
-		Namespace: m.ProxmoxMachine.GetNamespace(),
+		Namespace: m.ProxmoxLxcMachine.GetNamespace(),
 		Name:      *m.Machine.Spec.Bootstrap.DataSecretName,
 	}
 

@@ -36,35 +36,35 @@ import (
 	infrav1 "github.com/ethalium/cluster-api-provider-proxmox-lxc/api/v1alpha1"
 )
 
-var _ admission.CustomValidator = &ProxmoxCluster{}
+var _ admission.CustomValidator = &ProxmoxLxcCluster{}
 
-// ProxmoxCluster is a type that implements
+// ProxmoxLxcCluster is a type that implements
 // the interfaces from the admission package.
-type ProxmoxCluster struct{}
+type ProxmoxLxcCluster struct{}
 
 // SetupWebhookWithManager sets up the webhook with the
 // custom interfaces.
-func (p *ProxmoxCluster) SetupWebhookWithManager(mgr ctrl.Manager) error {
+func (p *ProxmoxLxcCluster) SetupWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr).
-		For(&infrav1.ProxmoxCluster{}).
+		For(&infrav1.ProxmoxLxcCluster{}).
 		WithValidator(p).
 		WithDefaulter(p).
 		Complete()
 }
 
-// +kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxcluster,mutating=false,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclusters,versions=v1alpha1,name=validation.proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
-// +kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-caplxc-cluster-x-k8s-io-v1alpha1-proxmoxcluster,mutating=true,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.caplxc.cluster.x-k8s.io,resources=proxmoxclusters,versions=v1alpha1,name=default.proxmoxcluster.infrastructure.caplxc.cluster.x-k8s.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxccluster,mutating=false,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclusters,versions=v1alpha1,name=validation.proxmoxlxccluster.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:verbs=create;update,path=/mutate-infrastructure-cluster-x-k8s-io-v1alpha1-proxmoxlxccluster,mutating=true,failurePolicy=fail,matchPolicy=Equivalent,sideEffects=None,groups=infrastructure.cluster.x-k8s.io,resources=proxmoxlxcclusters,versions=v1alpha1,name=default.proxmoxlxccluster.infrastructure.cluster.x-k8s.io,admissionReviewVersions=v1
 
-// Default implements the defaulting (mutating) webhook for ProxmoxCluster.
-func (p *ProxmoxCluster) Default(_ context.Context, _ runtime.Object) error {
+// Default implements the defaulting (mutating) webhook for ProxmoxLxcCluster.
+func (p *ProxmoxLxcCluster) Default(_ context.Context, _ runtime.Object) error {
 	return nil
 }
 
 // ValidateCreate implements the creation validation function.
-func (*ProxmoxCluster) ValidateCreate(_ context.Context, obj runtime.Object) (warnings admission.Warnings, err error) {
-	cluster, ok := obj.(*infrav1.ProxmoxCluster)
+func (*ProxmoxLxcCluster) ValidateCreate(_ context.Context, obj runtime.Object) (warnings admission.Warnings, err error) {
+	cluster, ok := obj.(*infrav1.ProxmoxLxcCluster)
 	if !ok {
-		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxCluster but got %T", obj))
+		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxLxcCluster but got %T", obj))
 	}
 
 	if err := validateControlPlaneEndpoint(&cluster.Spec, cluster.GroupVersionKind().GroupKind(), cluster.GetName()); err != nil {
@@ -76,15 +76,15 @@ func (*ProxmoxCluster) ValidateCreate(_ context.Context, obj runtime.Object) (wa
 }
 
 // ValidateDelete implements the deletion validation function.
-func (*ProxmoxCluster) ValidateDelete(_ context.Context, _ runtime.Object) (admission.Warnings, error) {
+func (*ProxmoxLxcCluster) ValidateDelete(_ context.Context, _ runtime.Object) (admission.Warnings, error) {
 	return nil, nil
 }
 
 // ValidateUpdate implements the update validation function.
-func (*ProxmoxCluster) ValidateUpdate(_ context.Context, _ runtime.Object, newObj runtime.Object) (warnings admission.Warnings, err error) {
-	newCluster, ok := newObj.(*infrav1.ProxmoxCluster)
+func (*ProxmoxLxcCluster) ValidateUpdate(_ context.Context, _ runtime.Object, newObj runtime.Object) (warnings admission.Warnings, err error) {
+	newCluster, ok := newObj.(*infrav1.ProxmoxLxcCluster)
 	if !ok {
-		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxCluster but got %T", newCluster))
+		return warnings, apierrors.NewBadRequest(fmt.Sprintf("expected a ProxmoxLxcCluster but got %T", newCluster))
 	}
 
 	if err := validateControlPlaneEndpoint(&newCluster.Spec, newCluster.GroupVersionKind().GroupKind(), newCluster.GetName()); err != nil {
@@ -95,7 +95,7 @@ func (*ProxmoxCluster) ValidateUpdate(_ context.Context, _ runtime.Object, newOb
 	return warnings, nil
 }
 
-func validateControlPlaneEndpoint(spec *infrav1.ProxmoxClusterSpec, gk schema.GroupKind, name string) error {
+func validateControlPlaneEndpoint(spec *infrav1.ProxmoxLxcClusterSpec, gk schema.GroupKind, name string) error {
 	// Skipping the validation of the Control Plane endpoint in case of externally managed Control Plane:
 	// the Cluster API Control Plane provider will eventually provide the LB.
 	if ptr.Deref(spec.ExternalManagedControlPlane, false) {

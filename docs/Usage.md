@@ -56,7 +56,7 @@ Reserve `CONTROL_PLANE_ENDPOINT_IP` outside the node address pool. The example u
 
 ## Select node addressing
 
-Set the mode for each address family in the `ProxmoxCluster` spec, or in the `ProxmoxClusterTemplate`'s `spec.template.spec`. Point each machine's `net0` bridge at the SDN VNet where the leases or router advertisements are served. Keep the cluster DNS servers configured.
+Set the mode for each address family in the `ProxmoxLxcCluster` spec, or in the `ProxmoxLxcClusterTemplate`'s `spec.template.spec`. Point each machine's `net0` bridge at the SDN VNet where the leases or router advertisements are served. Keep the cluster DNS servers configured.
 
 ```yaml
 ipv4Config:
@@ -79,4 +79,4 @@ Ensure the management cluster can reach TCP 6443 at the VIP and that the network
 
 ## Remove a workload
 
-Delete its Cluster API `Cluster` and wait for Machines and ProxmoxMachines to terminate. CAPLXC stops and deletes containers whose ownership marker matches the infrastructure Machine's UID. Legacy infrastructure objects created before LXC support carry no container identity. Remove their old guests with the provider or administrative process that created them.
+Delete its Cluster API `Cluster` and wait for Machines and ProxmoxLxcMachines to terminate. CAPLXC stops and deletes containers whose ownership marker matches the infrastructure Machine's UID. Legacy infrastructure objects created before LXC support carry no container identity. Remove their old guests with the provider or administrative process that created them.
