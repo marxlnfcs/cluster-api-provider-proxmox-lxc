@@ -81,9 +81,9 @@ func (_c *MockClient_CheckID_Call) RunAndReturn(run func(context.Context, int64)
 	return _c
 }
 
-// CloneContainer provides a mock function with given fields: ctx, source, templateID, options
-func (_m *MockClient) CloneContainer(ctx context.Context, source string, templateID int64, options go_proxmox.ContainerCloneOptions) (*go_proxmox.Task, error) {
-	ret := _m.Called(ctx, source, templateID, options)
+// CloneContainer provides a mock function with given fields: ctx, source, sourceID, allowPrivileged, options
+func (_m *MockClient) CloneContainer(ctx context.Context, source string, sourceID int64, allowPrivileged bool, options go_proxmox.ContainerCloneOptions) (*go_proxmox.Task, error) {
+	ret := _m.Called(ctx, source, sourceID, allowPrivileged, options)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CloneContainer")
@@ -91,19 +91,19 @@ func (_m *MockClient) CloneContainer(ctx context.Context, source string, templat
 
 	var r0 *go_proxmox.Task
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, string, int64, go_proxmox.ContainerCloneOptions) (*go_proxmox.Task, error)); ok {
-		return rf(ctx, source, templateID, options)
+	if rf, ok := ret.Get(0).(func(context.Context, string, int64, bool, go_proxmox.ContainerCloneOptions) (*go_proxmox.Task, error)); ok {
+		return rf(ctx, source, sourceID, allowPrivileged, options)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, string, int64, go_proxmox.ContainerCloneOptions) *go_proxmox.Task); ok {
-		r0 = rf(ctx, source, templateID, options)
+	if rf, ok := ret.Get(0).(func(context.Context, string, int64, bool, go_proxmox.ContainerCloneOptions) *go_proxmox.Task); ok {
+		r0 = rf(ctx, source, sourceID, allowPrivileged, options)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*go_proxmox.Task)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, string, int64, go_proxmox.ContainerCloneOptions) error); ok {
-		r1 = rf(ctx, source, templateID, options)
+	if rf, ok := ret.Get(1).(func(context.Context, string, int64, bool, go_proxmox.ContainerCloneOptions) error); ok {
+		r1 = rf(ctx, source, sourceID, allowPrivileged, options)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -119,15 +119,16 @@ type MockClient_CloneContainer_Call struct {
 // CloneContainer is a helper method to define mock.On call
 //   - ctx context.Context
 //   - source string
-//   - templateID int64
+//   - sourceID int64
+//   - allowPrivileged bool
 //   - options go_proxmox.ContainerCloneOptions
-func (_e *MockClient_Expecter) CloneContainer(ctx interface{}, source interface{}, templateID interface{}, options interface{}) *MockClient_CloneContainer_Call {
-	return &MockClient_CloneContainer_Call{Call: _e.mock.On("CloneContainer", ctx, source, templateID, options)}
+func (_e *MockClient_Expecter) CloneContainer(ctx interface{}, source interface{}, sourceID interface{}, allowPrivileged interface{}, options interface{}) *MockClient_CloneContainer_Call {
+	return &MockClient_CloneContainer_Call{Call: _e.mock.On("CloneContainer", ctx, source, sourceID, allowPrivileged, options)}
 }
 
-func (_c *MockClient_CloneContainer_Call) Run(run func(ctx context.Context, source string, templateID int64, options go_proxmox.ContainerCloneOptions)) *MockClient_CloneContainer_Call {
+func (_c *MockClient_CloneContainer_Call) Run(run func(ctx context.Context, source string, sourceID int64, allowPrivileged bool, options go_proxmox.ContainerCloneOptions)) *MockClient_CloneContainer_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(string), args[2].(int64), args[3].(go_proxmox.ContainerCloneOptions))
+		run(args[0].(context.Context), args[1].(string), args[2].(int64), args[3].(bool), args[4].(go_proxmox.ContainerCloneOptions))
 	})
 	return _c
 }
@@ -137,7 +138,7 @@ func (_c *MockClient_CloneContainer_Call) Return(_a0 *go_proxmox.Task, _a1 error
 	return _c
 }
 
-func (_c *MockClient_CloneContainer_Call) RunAndReturn(run func(context.Context, string, int64, go_proxmox.ContainerCloneOptions) (*go_proxmox.Task, error)) *MockClient_CloneContainer_Call {
+func (_c *MockClient_CloneContainer_Call) RunAndReturn(run func(context.Context, string, int64, bool, go_proxmox.ContainerCloneOptions) (*go_proxmox.Task, error)) *MockClient_CloneContainer_Call {
 	_c.Call.Return(run)
 	return _c
 }

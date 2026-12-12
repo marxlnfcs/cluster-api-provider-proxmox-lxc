@@ -17,19 +17,23 @@ func TestCloneUsesLXCAPI(t *testing.T) {
 	for _, tc := range []struct {
 		name, status, wantError string
 		template, unprivileged  int
+		allowPrivileged         bool
 	}{
 		{name: "template", status: "stopped", template: 1, unprivileged: 1},
 		{name: "stopped container", status: "stopped", unprivileged: 1},
 		{name: "running container", status: "running", unprivileged: 1, wantError: "must be stopped before cloning"},
-		{name: "privileged container", status: "stopped", wantError: "must be an unprivileged LXC"},
+		{name: "privileged container without opt-in", status: "stopped", wantError: "requires spec.lxc.allowPrivileged"},
+		{name: "privileged template with opt-in", status: "stopped", template: 1, allowPrivileged: true},
+		{name: "privileged stopped container with opt-in", status: "stopped", allowPrivileged: true},
+		{name: "privileged running container with opt-in", status: "running", allowPrivileged: true, wantError: "must be stopped before cloning"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			testCloneUsesLXCAPI(t, tc.status, tc.template, tc.unprivileged, tc.wantError)
+			testCloneUsesLXCAPI(t, tc.status, tc.template, tc.unprivileged, tc.allowPrivileged, tc.wantError)
 		})
 	}
 }
 
-func testCloneUsesLXCAPI(t *testing.T, status string, template, unprivileged int, wantError string) {
+func testCloneUsesLXCAPI(t *testing.T, status string, template, unprivileged int, allowPrivileged bool, wantError string) {
 	t.Helper()
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -68,7 +72,7 @@ func testCloneUsesLXCAPI(t *testing.T, status string, template, unprivileged int
 
 	api, err := NewAPIClient(t.Context(), logr.Discard(), server.URL)
 	require.NoError(t, err)
-	task, err := api.CloneContainer(t.Context(), "pve", 9000, pve.ContainerCloneOptions{
+	task, err := api.CloneContainer(t.Context(), "pve", 9000, allowPrivileged, pve.ContainerCloneOptions{
 		NewID: 300, Hostname: "new-guest", Description: "caplxc:test-uid",
 	})
 	if wantError != "" {

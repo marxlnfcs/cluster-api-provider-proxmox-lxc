@@ -4,7 +4,7 @@ Follow the [installation guide](installation.md) to install CAPLXC on your manag
 
 ## Prepare a Proxmox LXC source
 
-Prepare an **unprivileged** Debian or Ubuntu container with systemd, cloud-init, a working container runtime and the kubeadm, kubelet and kubectl versions your bootstrap configuration expects. The Proxmox host kernel and container configuration must support your Kubernetes version, container runtime and CNI. Validate this combination in your environment before using the template for a production cluster.
+Prepare a Debian or Ubuntu container with systemd, cloud-init, a working container runtime and the tools your bootstrap configuration expects. The Proxmox host kernel and container configuration must support your Kubernetes version, container runtime and CNI. Validate this combination in your environment before using the source for a production cluster.
 
 Configure the guest to use NoCloud and keep Proxmox in charge of interface setup. Run the following in the template guest before converting it to a template.
 
@@ -19,6 +19,18 @@ touch /etc/cloud/cloud-init.disabled
 ```
 
 Stop the prepared container and use its ID as `templateID`, or convert it to an LXC template in Proxmox. Keep start-on-boot disabled. The source can omit network devices or define `net0` and an optional `net1`. CAPLXC configures those interfaces on each clone before it starts. For cross-node clones, the source storage must be accessible from both nodes. CAPLXC makes a full clone and uses the source's root filesystem and mount layout.
+
+CAPLXC accepts unprivileged sources by default. To use a prepared privileged source, set `spec.template.spec.lxc.allowPrivileged: true` on each `ProxmoxLxcMachineTemplate` that references it. Keep the existing bootstrap SSH Secret reference in the same `lxc` block. The clone inherits its privilege mode from the source. A privileged LXC shares the Proxmox host kernel and has weaker isolation, so use trusted images and bootstrap data for these machines.
+
+```yaml
+spec:
+  template:
+    spec:
+      templateID: 900
+      lxc:
+        bootstrapSSHSecretRef: caplxc-node-ssh
+        allowPrivileged: true
+```
 
 ## Set up bootstrap credentials
 

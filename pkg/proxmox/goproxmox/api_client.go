@@ -96,14 +96,17 @@ func (c *APIClient) GetContainer(ctx context.Context, node string, id int64) (*p
 	return pveNode.Container(ctx, int(id))
 }
 
-// CloneContainer makes a full clone of an unprivileged LXC source.
-func (c *APIClient) CloneContainer(ctx context.Context, source string, sourceID int64, options pve.ContainerCloneOptions) (*pve.Task, error) {
+// CloneContainer makes a full clone of an LXC source.
+func (c *APIClient) CloneContainer(ctx context.Context, source string, sourceID int64, allowPrivileged bool, options pve.ContainerCloneOptions) (*pve.Task, error) {
 	container, err := c.GetContainer(ctx, source, sourceID)
 	if err != nil {
 		return nil, err
 	}
-	if container.ContainerConfig == nil || !container.ContainerConfig.Unprivileged {
-		return nil, fmt.Errorf("source %s/%d must be an unprivileged LXC", source, sourceID)
+	if container.ContainerConfig == nil {
+		return nil, fmt.Errorf("missing LXC configuration for source %s/%d", source, sourceID)
+	}
+	if !allowPrivileged && !bool(container.ContainerConfig.Unprivileged) {
+		return nil, fmt.Errorf("privileged LXC source %s/%d requires spec.lxc.allowPrivileged", source, sourceID)
 	}
 	if !container.ContainerConfig.Template && container.Status != "stopped" {
 		return nil, fmt.Errorf("source %s/%d must be stopped before cloning (current status: %q)", source, sourceID, container.Status)

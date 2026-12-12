@@ -86,7 +86,7 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		if target == pm.GetSourceNode() {
 			targetOption = ""
 		}
-		task, err := api.CloneContainer(ctx, pm.GetSourceNode(), int64(pm.GetTemplateID()), pve.ContainerCloneOptions{
+		task, err := api.CloneContainer(ctx, pm.GetSourceNode(), int64(pm.GetTemplateID()), pm.Spec.LXC.AllowPrivileged, pve.ContainerCloneOptions{
 			NewID:       int(status.ID),
 			Full:        true,
 			Hostname:    m.Name(),
@@ -109,8 +109,8 @@ func Reconcile(ctx context.Context, m *scope.MachineScope, reader client.Reader,
 		pm.Status.LXC = nil
 		return false, nil
 	}
-	if !container.ContainerConfig.Unprivileged {
-		return false, fmt.Errorf("owned container %d must be unprivileged to run bootstrap", status.ID)
+	if !pm.Spec.LXC.AllowPrivileged && !bool(container.ContainerConfig.Unprivileged) {
+		return false, fmt.Errorf("privileged LXC container %d requires spec.lxc.allowPrivileged", status.ID)
 	}
 	pm.Status.ProxmoxNode = &container.Node
 

@@ -2,6 +2,8 @@
 
 ## v0.0.1
 
+- Allow full clones and bootstrap of privileged LXCs with the per-machine `lxc.allowPrivileged` opt-in.
+
 - Support stopped, unprivileged LXC containers as sources for full clones.
 - Use `ProxmoxLxc…` resource kinds in the standard `infrastructure.cluster.x-k8s.io` API group.
 - Add cluster addressing modes for DHCP, IPAM, and IPv6 SLAAC.

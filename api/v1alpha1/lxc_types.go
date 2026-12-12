@@ -1,11 +1,16 @@
 package v1alpha1
 
-// LXCSpec enables provisioning from an unprivileged Proxmox LXC template or stopped container.
+// LXCSpec configures provisioning from a Proxmox LXC template or stopped container.
 type LXCSpec struct {
 	// bootstrapSSHSecretRef names a Secret in the machine namespace with the
 	// SSH identity and verified host keys for the Proxmox nodes.
 	// +kubebuilder:validation:MinLength=1
 	BootstrapSSHSecretRef string `json:"bootstrapSSHSecretRef"`
+
+	// allowPrivileged permits cloning and bootstrapping a privileged LXC.
+	// The clone inherits its privilege mode from the source. Defaults to false.
+	// +optional
+	AllowPrivileged bool `json:"allowPrivileged,omitempty"`
 
 	// targetNode optionally overrides the source node as the container's placement.
 	// Cross-node clones require storage accessible from both nodes.

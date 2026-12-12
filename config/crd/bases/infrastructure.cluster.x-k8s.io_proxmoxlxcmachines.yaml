@@ -145,6 +145,11 @@ spec:
               lxc:
                 description: lxc configures provisioning of a Proxmox container.
                 properties:
+                  allowPrivileged:
+                    description: |-
+                      allowPrivileged permits cloning and bootstrapping a privileged LXC.
+                      The clone inherits its privilege mode from the source. Defaults to false.
+                    type: boolean
                   bootstrapSSHSecretRef:
                     description: |-
                       bootstrapSSHSecretRef names a Secret in the machine namespace with the

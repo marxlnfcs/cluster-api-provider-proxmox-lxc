@@ -83,8 +83,19 @@ func TestMachineAddressSettings(t *testing.T) {
 }
 
 func TestReconcileLXC(t *testing.T) {
+	t.Run("unprivileged", func(t *testing.T) {
+		testReconcileLXC(t, true)
+	})
+	t.Run("privileged", func(t *testing.T) {
+		testReconcileLXC(t, false)
+	})
+}
+
+func testReconcileLXC(t *testing.T, unprivileged bool) {
+	t.Helper()
 	ctx := context.Background()
 	p := lxcMachine()
+	p.Spec.LXC.AllowPrivileged = !unprivileged
 	p.Spec.Network.NetworkDevices = []infrav1.NetworkDevice{
 		{Name: "net1", Bridge: new("vmbr0")},
 		{Name: "net0", Bridge: new("dhcp")},
@@ -124,7 +135,7 @@ func TestReconcileLXC(t *testing.T) {
 
 	api.EXPECT().FindGuest(ctx, int64(300)).Return(nil, nil).Once()
 	api.EXPECT().CheckID(ctx, int64(300)).Return(true, nil).Once()
-	api.EXPECT().CloneContainer(ctx, "pve", int64(9000), pve.ContainerCloneOptions{
+	api.EXPECT().CloneContainer(ctx, "pve", int64(9000), p.Spec.LXC.AllowPrivileged, pve.ContainerCloneOptions{
 		NewID: 300, Full: true, Hostname: "guest-1", Description: "caplxc:" + instanceID,
 	}).Return(&pve.Task{UPID: "clone"}, nil).Once()
 	step(false)
@@ -137,11 +148,18 @@ func TestReconcileLXC(t *testing.T) {
 	guest := &pve.ClusterResource{Type: "lxc", Node: "pve", VMID: 300}
 	container := &pve.Container{
 		Node: "pve", Status: "stopped",
-		ContainerConfig: &pve.ContainerConfig{Description: "caplxc:" + instanceID, Unprivileged: true},
+		ContainerConfig: &pve.ContainerConfig{Description: "caplxc:" + instanceID, Unprivileged: pve.IntOrBool(unprivileged)},
 	}
 	api.EXPECT().FindGuest(ctx, int64(300)).Return(guest, nil)
 	api.EXPECT().GetContainer(ctx, "pve", int64(300)).Return(container, nil)
 	api.EXPECT().GetTask(ctx, "clone").Return(&pve.Task{IsCompleted: true, IsSuccessful: true}, nil).Once()
+	if !unprivileged {
+		p.Spec.LXC.AllowPrivileged = false
+		ready, err := Reconcile(ctx, m, reader, bootstrap)
+		require.ErrorContains(t, err, "requires spec.lxc.allowPrivileged")
+		require.False(t, ready)
+		p.Spec.LXC.AllowPrivileged = true
+	}
 	api.EXPECT().ConfigureContainer(ctx, container, mock.MatchedBy(func(options map[string]any) bool {
 		return options["net0"] == "name=eth0,type=veth,bridge=dhcp,ip=dhcp,ip6=dhcp" &&
 			options["net1"] == "name=eth1,type=veth,bridge=vmbr0,ip=manual,ip6=manual"

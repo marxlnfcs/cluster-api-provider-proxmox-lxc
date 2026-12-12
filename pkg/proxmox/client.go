@@ -30,7 +30,7 @@ type Client interface {
 	CheckID(ctx context.Context, id int64) (bool, error)
 	FindGuest(ctx context.Context, id int64) (*pve.ClusterResource, error)
 	GetContainer(ctx context.Context, node string, id int64) (*pve.Container, error)
-	CloneContainer(ctx context.Context, source string, templateID int64, options pve.ContainerCloneOptions) (*pve.Task, error)
+	CloneContainer(ctx context.Context, source string, sourceID int64, allowPrivileged bool, options pve.ContainerCloneOptions) (*pve.Task, error)
 	ConfigureContainer(ctx context.Context, container *pve.Container, options map[string]any) error
 	StartContainer(ctx context.Context, container *pve.Container) (*pve.Task, error)
 	RebootContainer(ctx context.Context, container *pve.Container) (*pve.Task, error)
