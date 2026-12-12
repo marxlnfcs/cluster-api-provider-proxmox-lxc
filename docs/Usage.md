@@ -71,7 +71,7 @@ ipv6Config:
 
 When using DHCP or SLAAC, omit the pool fields for that address family. For mixed setups, configure the other family's pool on the cluster and omit per-machine `ipPoolRef` entries. A machine's selected zone can set its own per-family configuration. Cluster DHCP and SLAAC modes apply to families without a zone override. Addressing changes take effect when CAPLXC configures new containers.
 
-For the published `v0.0.1` CRDs, omit the pool for each dynamic family. Set `lxc.dhcp4` or `lxc.dhcp6` on the machine template for DHCP. IPv6 uses SLAAC when it has no pool and `lxc.dhcp6` is unset. The workload Helm chart can translate its `mode` values into those fields.
+Earlier builds of `v0.0.1` used `lxc.dhcp4` and `lxc.dhcp6` on the machine template. The latest `v0.0.1` controller and CRDs support those existing manifests and the new cluster modes. If you already installed the earlier build, refresh the provider manifests and controller image before applying `mode` fields.
 
 Use private IPv4 and IPv6 ULA leased addresses for the containers. You can put the API VIP on a separate bridge by adding a second device named `net1` to the control-plane template, for example `{name: net1, bridge: vmbr0}`. Configure kube-vip to manage the reserved address on `eth1`. CAPLXC leaves that interface unnumbered and uses only `eth0` for machine addresses. Keep `net0` as the sole interface on worker templates.
 
