@@ -96,21 +96,25 @@ func (c *APIClient) GetContainer(ctx context.Context, node string, id int64) (*p
 	return pveNode.Container(ctx, int(id))
 }
 
-// CloneContainer clones an unprivileged LXC template.
-func (c *APIClient) CloneContainer(ctx context.Context, source string, templateID int64, options pve.ContainerCloneOptions) (*pve.Task, error) {
-	template, err := c.GetContainer(ctx, source, templateID)
+// CloneContainer makes a full clone of an unprivileged LXC source.
+func (c *APIClient) CloneContainer(ctx context.Context, source string, sourceID int64, options pve.ContainerCloneOptions) (*pve.Task, error) {
+	container, err := c.GetContainer(ctx, source, sourceID)
 	if err != nil {
 		return nil, err
 	}
-	if template.ContainerConfig == nil || !template.ContainerConfig.Template || !template.ContainerConfig.Unprivileged {
-		return nil, fmt.Errorf("source %s/%d must be an unprivileged LXC template", source, templateID)
+	if container.ContainerConfig == nil || !container.ContainerConfig.Unprivileged {
+		return nil, fmt.Errorf("source %s/%d must be an unprivileged LXC", source, sourceID)
 	}
-	for name := range template.ContainerConfig.Nets {
+	if !container.ContainerConfig.Template && container.Status != "stopped" {
+		return nil, fmt.Errorf("source %s/%d must be stopped before cloning (current status: %q)", source, sourceID, container.Status)
+	}
+	for name := range container.ContainerConfig.Nets {
 		if name != "net0" && name != "net1" {
-			return nil, fmt.Errorf("source %s/%d has an unsupported interface %q; keep only net0 and optional net1 in the LXC template", source, templateID, name)
+			return nil, fmt.Errorf("source %s/%d has an unsupported interface %q; keep only net0 and optional net1 on the LXC source", source, sourceID, name)
 		}
 	}
-	_, task, err := template.Clone(ctx, &options)
+	options.Full = true
+	_, task, err := container.Clone(ctx, &options)
 	return task, err
 }
 

@@ -31,7 +31,7 @@ func ValidateSpec(spec *infrav1.ProxmoxLxcMachineSpec) error {
 		return errors.New("spec.lxc.bootstrapSSHSecretRef is required for LXC provisioning")
 	}
 	if !nodeOrBridge.MatchString(ptr.Deref(spec.SourceNode, "")) || ptr.Deref(spec.TemplateID, 0) < 100 || spec.TemplateSelector != nil {
-		return errors.New("LXC requires a sourceNode and numeric templateID of an LXC template")
+		return errors.New("LXC requires a sourceNode and numeric templateID of an LXC source")
 	}
 	if spec.LXC.TargetNode != "" && !nodeOrBridge.MatchString(spec.LXC.TargetNode) {
 		return errors.New("invalid LXC targetNode")

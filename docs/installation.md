@@ -2,7 +2,7 @@
 
 Use a Kubernetes management cluster supported by Cluster API v1.12, an installed cert-manager, and credentials for the Proxmox API. The `in-cluster` IPAM provider is required for templates that allocate node addresses through it. Choose one installation method per management cluster.
 
-The examples use CAPLXC `v0.0.1`. They require access to the release assets and controller image. Prepare an [unprivileged LXC template and a bootstrap SSH Secret](Usage.md) before generating workloads.
+The examples use CAPLXC `v0.0.1`. They require access to the release assets and controller image. Prepare an [unprivileged LXC source and a bootstrap SSH Secret](Usage.md) before generating workloads.
 
 ## Install with clusterctl
 

@@ -1,8 +1,8 @@
 # Provision a Kubernetes cluster in LXC containers
 
-Follow the [installation guide](installation.md) to install CAPLXC on your management cluster. Provision a template and the two types of credentials before rendering a workload.
+Follow the [installation guide](installation.md) to install CAPLXC on your management cluster. Prepare an LXC source and the two types of credentials before rendering a workload.
 
-## Prepare a Proxmox LXC template
+## Prepare a Proxmox LXC source
 
 Prepare an **unprivileged** Debian or Ubuntu container with systemd, cloud-init, a working container runtime and the kubeadm, kubelet and kubectl versions your bootstrap configuration expects. The Proxmox host kernel and container configuration must support your Kubernetes version, container runtime and CNI. Validate this combination in your environment before using the template for a production cluster.
 
@@ -18,7 +18,7 @@ cloud-init clean --logs --seed --machine-id
 touch /etc/cloud/cloud-init.disabled
 ```
 
-Stop the container and convert it to an LXC template in Proxmox. Keep start-on-boot disabled. The template can omit network devices or define `net0` and an optional `net1`. CAPLXC configures those interfaces on each clone before it starts. For cross-node clones, the template storage must be accessible from both nodes. CAPLXC makes a full clone and uses the template's root filesystem and mount layout.
+Stop the prepared container and use its ID as `templateID`, or convert it to an LXC template in Proxmox. Keep start-on-boot disabled. The source can omit network devices or define `net0` and an optional `net1`. CAPLXC configures those interfaces on each clone before it starts. For cross-node clones, the source storage must be accessible from both nodes. CAPLXC makes a full clone and uses the source's root filesystem and mount layout.
 
 ## Set up bootstrap credentials
 

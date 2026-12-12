@@ -2,6 +2,7 @@
 
 ## v0.0.1
 
+- Support stopped, unprivileged LXC containers as sources for full clones.
 - Use `ProxmoxLxc…` resource kinds in the standard `infrastructure.cluster.x-k8s.io` API group.
 - Add cluster addressing modes for DHCP, IPAM, and IPv6 SLAAC.
 - Support Proxmox SDN DHCPv4 and DHCPv6 for LXC clusters without Cluster API IPAM pools.

@@ -1,6 +1,6 @@
 package v1alpha1
 
-// LXCSpec enables container provisioning from an unprivileged Proxmox LXC template.
+// LXCSpec enables provisioning from an unprivileged Proxmox LXC template or stopped container.
 type LXCSpec struct {
 	// bootstrapSSHSecretRef names a Secret in the machine namespace with the
 	// SSH identity and verified host keys for the Proxmox nodes.
